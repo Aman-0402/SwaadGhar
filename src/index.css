@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "@fontsource-variable/baloo-2";
+
+@theme {
+  --font-sans: "Baloo 2 Variable", system-ui, sans-serif;
+  --color-page: oklch(98% 0.005 30);
+  --color-ink: oklch(24% 0.04 30);
+  --color-muted: oklch(47% 0.035 30);
+  --color-line: oklch(89% 0.015 30);
+  --color-chilli: oklch(49% 0.18 28);
+  --color-haldi: oklch(85% 0.15 85);
+  --color-leaf: oklch(52% 0.13 148);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@utility label {
+  @apply grid gap-1 text-sm font-bold;
+}
+
+@utility field {
+  @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base font-normal text-ink;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.875rem;
+    border: 2px solid var(--color-line);
+    background: white;
+    color: var(--color-ink);
+    padding: 0 1.1rem;
+    font-weight: 700;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .btn-light {
+    border-color: white;
+    color: var(--color-chilli);
+  }
+
+  .btn-red {
+    border-color: var(--color-chilli);
+    background: var(--color-chilli);
+    color: white;
+  }
+
+  .btn-outline {
+    border-color: var(--color-chilli);
+    color: var(--color-chilli);
+  }
+
+  .btn-ghost {
+    border-color: oklch(100% 0 0 / 0.55);
+    background: transparent;
+    color: white;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-haldi);
+}
