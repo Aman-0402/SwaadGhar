@@ -6,10 +6,13 @@ import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { wants3D } from "./wants3d";
 import { href, page } from "./nav";
+import { Marquee, Stats, useFlair } from "./flair";
+import { MealPicker, STATS, WORDS } from "./extras";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
 const Hero3D = lazy(() => import("./Hero3D"));
 
+const startCart = () => Object.fromEntries((new URLSearchParams(location.search).get("add") ?? "").split("|").filter((n) => PLACE.menu.some((g) => g.items.some((i) => i.name === n))).map((n) => [n, 1]));
 const picks = PLACE.picks.flatMap((name) => PLACE.menu.flatMap((g) => g.items).filter((i) => i.name === name));
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
@@ -141,6 +144,10 @@ function Home() {
           ))}
         </ul>
       </section>
+
+      <Stats items={STATS} />
+      <MealPicker />
+      <Marquee words={WORDS} />
 
       <Steps title="How ordering works" steps={[
         ["Pick your dishes", "Press Add next to anything on the menu. The total updates as you go."],
@@ -302,7 +309,8 @@ function Contact({ today }: { today: string }) {
 
 export default function App(): ReactNode {
   useFx();
-  const [cart, setCart] = useState<Record<string, number>>({});
+  useFlair();
+  const [cart, setCart] = useState<Record<string, number>>(startCart);
   const lines = cartLines(PLACE.menu, cart) as Line[];
   const total = cartTotal(lines);
   const count = lines.reduce((n, l) => n + l.qty, 0);

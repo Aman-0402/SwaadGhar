@@ -79,6 +79,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Split into four real pages (Home, menu, About, Contact) with a shared header, footer and phone bar.
 
+- Added eye-catching extras on Home (`src/flair.tsx`, `src/extras.tsx`, styles at the end of `src/fx.css`): cursor glow, magnetic buttons, click burst and card spotlight (mouse devices only, off with reduced motion), shine on buttons, a word marquee, count-up numbers worked out from the site's own data (no invented claims), and a "Cannot decide? Let us pick." meal picker (opens the menu with the meal already in the order).
+
 ## Still to do
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).

@@ -97,3 +97,63 @@ html.lenis { scroll-behavior: auto; }
 .lb-prev { left: 0.5rem; top: 50%; translate: 0 -50%; }
 .lb-next { right: 0.5rem; top: 50%; translate: 0 -50%; }
 .lb-close { right: 0.5rem; top: 0.5rem; }
+
+/* Flair: cursor glow, card spotlight, magnetic buttons, word band, count-up stats, floating shapes. */
+.cursor-glow { position: fixed; z-index: 55; left: 0; top: 0; width: 22rem; height: 22rem; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 22%, transparent), transparent 65%); mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { .cursor-glow { mix-blend-mode: screen; } }
+
+[data-tilt] { position: relative; }
+[data-tilt]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+  background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%); }
+[data-tilt]:hover::after { opacity: 1; }
+
+[data-magnet] { transition: translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* Shine that sweeps across solid buttons. */
+.btn-solid, .btn-red, .btn-taxi, .btn-volt, .btn-chalk { position: relative; overflow: hidden; }
+.btn-solid::after, .btn-red::after, .btn-taxi::after, .btn-volt::after, .btn-chalk::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; transform: translateX(-160%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent); transition: transform 0.7s ease; pointer-events: none; }
+.btn-solid:hover::after, .btn-red:hover::after, .btn-taxi:hover::after, .btn-volt:hover::after, .btn-chalk:hover::after { transform: translateX(420%) skewX(-20deg); }
+
+.statrow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; padding-block: 3.5rem; text-align: center; }
+@media (min-width: 48rem) { .statrow { grid-template-columns: repeat(4, 1fr); } }
+.statrow dd { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1; color: var(--accent); }
+.statrow dt { margin-top: 0.5rem; font-weight: 700; opacity: 0.75; }
+
+.marquee { overflow: hidden; padding-block: 1.5rem; }
+.marquee-track { display: flex; width: max-content; gap: 2.5rem; font-size: clamp(3rem, 8vw, 7rem); font-weight: 800; line-height: 1.1; text-transform: uppercase; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--accent) 70%, transparent); animation: marq 38s linear infinite; }
+.marquee-track.rev { animation-direction: reverse; -webkit-text-stroke-color: color-mix(in oklab, currentColor 35%, transparent); color: transparent; margin-top: 0.25rem; }
+.marquee-track span { display: flex; align-items: center; gap: 2.5rem; }
+.marquee-track i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--accent); }
+@keyframes marq { to { transform: translateX(-25%); } }
+
+/* Soft shapes floating in a hero. */
+.float-shape { position: absolute; z-index: -1; border-radius: 50%; filter: blur(2px); opacity: 0.35; background: var(--accent); animation: bob-shape 9s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes bob-shape { to { transform: translate(2rem, -2.5rem) scale(1.15); } }
+
+/* Interactive feature block on Home. */
+.lab { border-radius: 1.5rem; background: var(--surface); padding: clamp(1.25rem, 3vw, 2.5rem); box-shadow: 0 20px 60px -30px rgb(0 0 0 / 0.35); }
+.lab h2 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); font-weight: 800; }
+.lab-grid { display: grid; gap: 2rem; margin-top: 1.5rem; }
+@media (min-width: 64rem) { .lab-grid { grid-template-columns: 1fr 1fr; align-items: center; } }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { display: inline-flex; min-height: 2.75rem; align-items: center; border-radius: 999px; border: 2px solid color-mix(in oklab, var(--accent) 35%, transparent); padding: 0 1.1rem; font-weight: 700; cursor: pointer; transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+.chip:hover { transform: translateY(-2px); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pop > * { animation: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.pop > *:nth-child(2) { animation-delay: 80ms; } .pop > *:nth-child(3) { animation-delay: 160ms; } .pop > *:nth-child(4) { animation-delay: 240ms; } .pop > *:nth-child(5) { animation-delay: 320ms; }
+@keyframes pop { from { opacity: 0; transform: translateY(0.75rem) scale(0.96); } }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ring { --p: 0; width: min(100%, 15rem); aspect-ratio: 1; border-radius: 50%; margin-inline: auto; display: grid; place-items: center; transition: --p 0.8s ease;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in oklab, var(--accent) 18%, transparent) 0); }
+.ring > div { display: grid; place-items: center; align-content: center; gap: 0.25rem; width: 72%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); text-align: center; }
+input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 2.75rem; }
+
+.route-draw { stroke-dashoffset: 400; animation: dash linear infinite; }
+@keyframes dash { to { stroke-dashoffset: 0; } }
+.route-car { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--color-taxi); offset-rotate: auto; animation: drive linear infinite; }
+@keyframes drive { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.swatch { aspect-ratio: 1; border-radius: 1rem; box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.5); animation: swatch-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards, bob-shape 5s ease-in-out infinite alternate; }
+@keyframes swatch-in { from { transform: scale(0) rotate(-30deg); opacity: 0; } }
