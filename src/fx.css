@@ -49,7 +49,8 @@ html, body { overflow-x: clip; }
 
 /* Placeholder: a moving sheen. A loaded photo covers it. */
 .ph { position: relative; background: linear-gradient(110deg, var(--ph-a, #d9d6d2) 35%, var(--ph-b, #f2efeb) 50%, var(--ph-a, #d9d6d2) 65%); background-size: 250% 100%; animation: sheen 2.2s linear infinite; }
-.ph > img { position: absolute; inset: 0; }
+.ph { overflow: hidden; }
+.ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 
 /* Lenis does the smoothing; native smooth scrolling would fight it. */
