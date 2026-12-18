@@ -99,3 +99,7 @@ body {
 :root { --accent: var(--color-chilli); --on-accent: #fff; --surface: #fff; }
 section[id] { scroll-margin-top: 4.5rem; }
 @utility title { @apply text-4xl font-extrabold md:text-5xl; }
+
+.navlink { position: relative; padding: 0.25rem 0; }
+.navlink::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; scale: 0 1; transition: scale 0.25s ease; }
+.navlink:hover::after, .navlink[aria-current="page"]::after { scale: 1 1; }

@@ -22,6 +22,19 @@ English. No backend.
 - Code: https://github.com/Aman-0402/SwaadGhar
 - Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll), Three.js (hero only).
 
+## Pages
+
+Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.ts`). Links between pages are normal links.
+
+| URL | Page | Holds |
+|---|---|---|
+| `/` | Home | Hero with 3D object, photo strip, highlights, steps, closing band |
+| `/menu/` | Main | Menu, cart and the order form |
+| `/about/` | About | Story, photo, FAQ |
+| `/contact/` | Contact | Hours, address, map link, WhatsApp |
+
+To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
+
 ## What the site has
 
 - Menu with veg and non-veg marks and a veg-only switch
@@ -36,7 +49,9 @@ English. No backend.
 | File | What it holds |
 |---|---|
 | `src/site.ts` | Name, phone, address, hours, menu, prices, "Website by" line. Start here to adapt it for a client. |
-| `src/App.tsx` | Page layout and sections |
+| `src/App.tsx` | All four pages (home, menu, about, contact) plus the shared header, footer and phone bar. `page` decides which one renders. |
+| `src/nav.ts` | `page` (read from `data-page` on the html element) and `href()` for links that work under the base path |
+| `index.html`, `menu/index.html`, `about/index.html`, `contact/index.html` | One real HTML file per page, each with its own title and `data-page`. All load the same script. |
 | `src/logic.js` | cart lines and total, order and booking messages, WhatsApp link. Tested in `test/`. |
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll (Lenis), headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
@@ -61,6 +76,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 - Three.js hero (`src/Hero3D.tsx`): a steaming curry bowl that turns slowly. Only for screens 760px and wider with WebGL and no reduced-motion setting; separate ~134 KB (gzip) file so phones never download it. `src/wants3d.ts` holds the check and must not import Three.js.
 - "Website by" line now names the developer.
 - No scroll progress line.
+
+- Split into four real pages (Home, menu, About, Contact) with a shared header, footer and phone bar.
 
 ## Still to do
 

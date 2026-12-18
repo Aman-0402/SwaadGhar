@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
 // Content Security Policy, added to the built page only (the dev server needs inline scripts).
@@ -20,5 +21,16 @@ export default defineConfig(({ command }) => ({
   // GitHub Pages serves the site under /SwaadGhar/.
   base: command === "build" ? "/SwaadGhar/" : "/",
   plugins: [react(), tailwindcss(), csp],
+  // One HTML file per page. All of them load the same script, which picks the page from data-page.
+  build: {
+    rollupOptions: {
+      input: {
+      home: fileURLToPath(new URL("./index.html", import.meta.url)),
+      menu: fileURLToPath(new URL("./menu/index.html", import.meta.url)),
+      about: fileURLToPath(new URL("./about/index.html", import.meta.url)),
+      contact: fileURLToPath(new URL("./contact/index.html", import.meta.url)),
+      },
+    },
+  },
   server: { port: 5183 },
 }));
