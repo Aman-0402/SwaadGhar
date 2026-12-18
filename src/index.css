@@ -103,3 +103,15 @@ section[id] { scroll-margin-top: 4.5rem; }
 .navlink { position: relative; padding: 0.25rem 0; }
 .navlink::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; scale: 0 1; transition: scale 0.25s ease; }
 .navlink:hover::after, .navlink[aria-current="page"]::after { scale: 1 1; }
+
+/* tap-size: links in the header, footer and text need a finger-sized target on phones. */
+@media (max-width: 47.99rem) {
+  header > div > a:first-child, header nav a, footer nav a, main a.underline { display: inline-flex; min-height: 2.75rem; align-items: center; }
+  header nav[aria-label="Pages (phone)"] { padding-bottom: 0; gap: 1.25rem; }
+  footer nav { row-gap: 0; }
+}
+
+/* The phone page-link row scrolls sideways; fade its right edge so that is obvious. */
+@media (max-width: 47.99rem) {
+  header nav[aria-label="Pages (phone)"] { mask-image: linear-gradient(90deg, #000 90%, transparent); scrollbar-width: none; }
+}

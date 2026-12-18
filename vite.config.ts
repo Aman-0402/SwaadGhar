@@ -28,6 +28,7 @@ export default defineConfig(({ command }) => ({
       home: fileURLToPath(new URL("./index.html", import.meta.url)),
       menu: fileURLToPath(new URL("./menu/index.html", import.meta.url)),
       about: fileURLToPath(new URL("./about/index.html", import.meta.url)),
+      gallery: fileURLToPath(new URL("./gallery/index.html", import.meta.url)),
       contact: fileURLToPath(new URL("./contact/index.html", import.meta.url)),
       },
     },

@@ -7,7 +7,7 @@ Read this first, then open only the files your task touches.
 1. **Commit and push to `origin/main` after every change**, without waiting to be asked.
 2. **No co-author.** No `Co-Authored-By` line or any other co-author or tool attribution in commits.
 3. Add an entry to "Progress" below with every change, and keep "Still to do" current.
-4. Keep the "Sample website" banner and `noindex`. No real business's name, prices or photos, no invented
+4. Keep `noindex` (the owner removed the on-page "Sample website" banner). No real business's name, prices or photos, no invented
    reviews or ratings. No online payment.
 5. This repository is public: no lead data, no secrets.
 6. Respect `prefers-reduced-motion`. Keep the page free of sideways scroll from 320px to 2560px.

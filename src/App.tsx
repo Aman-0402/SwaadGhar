@@ -3,7 +3,7 @@ import { Flame, MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
 import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
-import { Band, Faq, Steps } from "./sections";
+import { Band, Faq, Gallery, Steps } from "./sections";
 import { wants3D } from "./wants3d";
 import { href, page } from "./nav";
 
@@ -21,8 +21,8 @@ const values = (e: FormEvent<HTMLFormElement>) => {
 
 type Line = { name: string; qty: number; amount: number };
 
-const NAV = [["Home", ""], ["Menu", "menu/"], ["About", "about/"], ["Contact", "contact/"]] as const;
-const current = { home: "", main: "menu/", about: "about/", contact: "contact/" }[page];
+const NAV = [["Home", ""], ["Menu", "menu/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
+const current = { home: "", main: "menu/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
 
 /** Indian style mark: green dot for veg, red triangle for non-veg. */
 function Mark({ veg }: { veg: boolean }) {
@@ -38,9 +38,6 @@ function Mark({ veg }: { veg: boolean }) {
 function Header({ count }: { count: number }) {
   return (
     <>
-      <p className="bg-ink px-4 py-2 text-center text-sm text-white">
-        Sample website. Name, address, menu and prices are placeholders.
-      </p>
       <header className="sticky top-0 z-20 bg-chilli/95 text-white backdrop-blur">
         <div className="wrap flex items-center justify-between gap-3 py-3">
           <a href={href("")} className="flex items-center gap-2 text-2xl font-extrabold"><Flame aria-hidden />{PLACE.name}</a>
@@ -51,6 +48,9 @@ function Header({ count }: { count: number }) {
           </nav>
           <a className="btn btn-light" href={page === "main" ? "#order" : href("menu/#order")}>Order{count > 0 && ` (${count})`}</a>
         </div>
+        <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
+          {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
+        </nav>
       </header>
     </>
   );
@@ -226,15 +226,11 @@ function Menu({ cart, change, lines, total }: { cart: Record<string, number>; ch
 function About() {
   return (
     <>
-      <PageHead title="About us" text="A family kitchen in Bokaro Steel City. This page is sample text for you to replace." image="s5" />
+      <PageHead title="About us" text="A family kitchen in Bokaro Steel City." image="s5" />
       <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
         <div data-reveal>
           <h2 className="title">Cooked like at home</h2>
-          <p className="mt-4 text-lg text-muted">
-            SwaadGhar began as a small family kitchen. The idea has stayed the same: simple recipes, fresh masala ground every
-            morning and food that arrives hot. Replace this story with the owner's own.
-          </p>
-          <p className="mt-3 text-lg text-muted">Everything on this page is placeholder text and stock photography.</p>
+          <p className="mt-4 text-lg text-muted">SwaadGhar began as a small family kitchen. The idea has stayed the same: simple recipes, fresh masala ground every morning and food that arrives hot. Come in with the family, book a table for a celebration or send an order for pickup.</p>
         </div>
         <Pic name="s1" alt="" className="aspect-[4/3] rounded-3xl" />
       </section>
@@ -251,8 +247,8 @@ function About() {
       </section>
 
       <Faq items={[
-        ["Do you take online payment?", "No. This sample site takes no payment. Pay at the restaurant or on delivery."],
-        ["Is the menu final?", "No. Dishes and prices here are samples. The real restaurant sets its own."],
+        ["Do you take online payment?", "No. This website takes no payment. Pay at the restaurant or on delivery."],
+        ["Are the prices up to date?", "Prices are listed on the menu page. Ask on WhatsApp if something changed."],
         ["Can I book for a big group?", "Yes. Put the number of people in the form and add details on WhatsApp."],
         ["Are there veg options?", "Yes. Tick Veg only above the menu to hide everything else."],
       ]} />
@@ -320,6 +316,10 @@ export default function App(): ReactNode {
         {page === "home" && <Home />}
         {page === "main" && <Menu cart={cart} change={change} lines={lines} total={total} />}
         {page === "about" && <About />}
+        {page === "gallery" && (<>
+                    <PageHead title="Gallery" text="A look around." image="s6" />
+                    <Gallery names={["hero","band","p1","p2","p3","p4","s1","s2","s3","s4","s5","s6"]} />
+        </>)}
         {page === "contact" && <Contact today={today} />}
       </main>
       <Footer count={count} total={total} />
