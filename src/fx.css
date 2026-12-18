@@ -1,0 +1,81 @@
+/* Shared motion. Everything here is off when the visitor prefers reduced motion. */
+
+/* Slightly larger type on very wide screens. */
+html { font-size: clamp(100%, 0.45vw + 0.5rem, 112.5%); }
+html, body { overflow-x: clip; }
+
+/* Scroll reveal: hidden only once the script that reveals has started. */
+.fx [data-reveal] { opacity: 0; transform: translateY(2.5rem); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fx [data-reveal="left"] { transform: translateX(-2.5rem); }
+.fx [data-reveal="right"] { transform: translateX(2.5rem); }
+.fx [data-reveal="zoom"] { transform: scale(0.92); }
+.fx [data-reveal]:nth-child(4n + 2) { transition-delay: 90ms; }
+.fx [data-reveal]:nth-child(4n + 3) { transition-delay: 180ms; }
+.fx [data-reveal]:nth-child(4n + 4) { transition-delay: 270ms; }
+.fx [data-reveal].in { opacity: 1; transform: none; }
+
+/* Words move but never fade, so the headline is painted at once. */
+.word { display: inline-block; white-space: pre; animation: word-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes word-up { from { transform: translateY(0.5em) rotate(2deg); } }
+
+/* Full width photo behind a heading, slowly zooming. */
+.hero-photo { position: relative; isolation: isolate; overflow: clip; }
+.hero-photo > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; animation: ken 18s ease-in-out infinite alternate; }
+.hero-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--shade); }
+@keyframes ken { to { transform: scale(1.12); } }
+
+/* Photo that drifts inside its frame while the page scrolls. */
+.drift { overflow: hidden; }
+.drift > img { width: 100%; height: 100%; object-fit: cover; scale: 1.15; }
+@supports (animation-timeline: view()) {
+  .drift > img { animation: drift-y linear both; animation-timeline: view(); }
+}
+@keyframes drift-y { from { translate: 0 -6%; } to { translate: 0 6%; } }
+
+.strip { overflow: hidden; }
+.strip-track { display: flex; width: max-content; gap: 1rem; padding-right: 1rem; animation: strip 45s linear infinite; }
+.strip-track img { width: clamp(12rem, 22vw, 20rem); aspect-ratio: 4 / 3; border-radius: 1rem; object-fit: cover; }
+@keyframes strip { to { transform: translateX(-50%); } }
+
+/* Zoom a card photo on hover. */
+.zoom { overflow: hidden; }
+.zoom > img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s ease; }
+.zoom:hover > img, article:hover .zoom > img { scale: 1.08; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .strip { overflow-x: auto; }
+}
+
+/* Placeholder: a moving sheen. A loaded photo covers it. */
+.ph { position: relative; background: linear-gradient(110deg, var(--ph-a, #d9d6d2) 35%, var(--ph-b, #f2efeb) 50%, var(--ph-a, #d9d6d2) 65%); background-size: 250% 100%; animation: sheen 2.2s linear infinite; }
+.ph > img { position: absolute; inset: 0; }
+@keyframes sheen { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+/* Lenis does the smoothing; native smooth scrolling would fight it. */
+html.lenis { scroll-behavior: auto; }
+
+/* How it works, questions and closing band. --accent and --surface come from each site. */
+.steps { display: grid; gap: 1rem; margin-top: 2rem; }
+@media (min-width: 48rem) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps li { border-top: 3px solid var(--accent); background: var(--surface); border-radius: 0 0 1rem 1rem; padding: 1.5rem; }
+.step-no { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.steps h3 { margin-top: 1rem; font-size: 1.25rem; font-weight: 800; }
+.steps p { margin-top: 0.5rem; opacity: 0.8; }
+
+.faq { display: grid; gap: 0.75rem; margin-top: 2rem; align-items: start; }
+@media (min-width: 64rem) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq details { background: var(--surface); border-radius: 1rem; padding: 0 1.25rem; }
+.faq summary { display: flex; min-height: 3.5rem; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex: none; transition: rotate 0.25s ease; }
+.faq details[open] summary svg { rotate: 45deg; }
+.faq details p { padding-bottom: 1.25rem; opacity: 0.8; }
+
+.band { position: relative; isolation: isolate; display: grid; min-height: 22rem; place-items: center; overflow: clip; text-align: center; color: #fff; }
+.band > .drift { position: absolute; inset: 0; z-index: -2; }
+.band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(10 10 14 / 0.65); }
+.band-text { padding-block: 4rem; }
+.band-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+.band-actions a { display: inline-flex; min-height: 3rem; align-items: center; gap: 0.5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); padding: 0 1.5rem; font-weight: 800; transition: transform 0.2s ease; }
+.band-actions a:hover { transform: translateY(-2px); }

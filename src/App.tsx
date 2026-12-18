@@ -1,7 +1,13 @@
-import { useState, type FormEvent } from "react";
-import { MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
+import { Flame, MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
 import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
+import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
+import { Band, Faq, Steps } from "./sections";
+import { wants3D } from "./wants3d";
+
+// Three.js is a separate file that only the visitors who get the 3D hero download.
+const Hero3D = lazy(() => import("./Hero3D"));
 
 const picks = PLACE.picks.flatMap((name) => PLACE.menu.flatMap((g) => g.items).filter((i) => i.name === name));
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
@@ -25,6 +31,8 @@ function Mark({ veg }: { veg: boolean }) {
 }
 
 export default function App() {
+  useFx();
+  const [show3D] = useState(wants3D);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [vegOnly, setVegOnly] = useState(false);
   const lines = cartLines(PLACE.menu, cart) as Line[];
@@ -39,32 +47,46 @@ export default function App() {
         Sample website. Name, address, menu and prices are placeholders.
       </p>
 
-      <div className="bg-chilli text-white">
-        <header className="wrap flex items-center justify-between gap-3 py-4">
-          <a href="#top" className="text-2xl font-extrabold">{PLACE.name}</a>
+      <header className="sticky top-0 z-20 bg-chilli/95 text-white backdrop-blur">
+        <div className="wrap flex items-center justify-between gap-3 py-3">
+          <a href="#top" className="flex items-center gap-2 text-2xl font-extrabold"><Flame aria-hidden />{PLACE.name}</a>
           <nav className="hidden gap-6 font-semibold md:flex">
             <a href="#menu">Menu</a><a href="#table">Book a table</a><a href="#visit">Visit</a>
           </nav>
           <a className="btn btn-light" href="#order">Order{count > 0 && ` (${count})`}</a>
-        </header>
-        <section id="top" className="wrap grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[3fr_2fr]">
+        </div>
+      </header>
+
+      <section id="top" className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(20%_0.06_28/0.92)_20%,oklch(20%_0.06_28/0.6)_60%,oklch(20%_0.06_28/0.25))]">
+        <img src={photo("hero")} alt="" fetchPriority="high" />
+        {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
+        <div className="wrap relative grid items-center gap-10 lg:grid-cols-[3fr_2fr]">
           <div>
-          <h1 className="max-w-3xl text-5xl font-extrabold leading-[1.05] text-balance md:text-7xl">
-            Ghar jaisa swaad, table par garam
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/90">
-            {PLACE.tagline}. {PLACE.hoursText}. Pick your dishes and send the order on WhatsApp.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-light" href="#menu">See the menu</a>
-            <a className="btn btn-ghost" href="#table">Book a table</a>
+            <p className="font-bold uppercase tracking-widest text-haldi">{PLACE.tagline}</p>
+            <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[1.05] text-balance md:text-7xl 2xl:text-8xl">
+              <Words text="Ghar jaisa swaad, table par garam" />
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-white/90">
+              {PLACE.hoursText}. Pick your dishes and send the order on WhatsApp.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a className="btn btn-light" href="#menu">See the menu</a>
+              <a className="btn btn-ghost" href="#table">Book a table</a>
+            </div>
           </div>
-          </div>
-          <div className="hidden rounded-3xl bg-white p-6 text-ink lg:block">
-            <h2 className="text-2xl font-extrabold">House favourites</h2>
-            <ul className="mt-2">
-              {picks.map((i) => (
-                <li key={i.name} className="flex items-center gap-3 border-b border-line py-3 last:border-0 last:pb-0">
+        </div>
+      </section>
+
+      <div className="py-4"><PhotoStrip names={["s1", "s2", "s3", "s4", "s5", "s6"]} /></div>
+
+      <main>
+        <section className="wrap py-14">
+          <h2 className="title" data-reveal>House favourites</h2>
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {picks.map((i, n) => (
+              <li key={i.name} data-reveal data-tilt className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+                <Pic name={`p${n + 1}`} alt={i.name} className="aspect-[4/3]" />
+                <div className="flex items-center gap-3 p-4">
                   <Mark veg={i.veg} />
                   <span className="min-w-0 flex-1 font-semibold">{i.name}
                     <span className="block text-sm font-normal text-muted">Rs {i.price}</span>
@@ -72,25 +94,23 @@ export default function App() {
                   <button className="btn btn-outline" aria-label={`Add favourite ${i.name}`} onClick={() => change(i.name, 1)}>
                     {cart[i.name] > 0 ? `Added ${cart[i.name]}` : "Add"}
                   </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
-      </div>
 
-      <main>
-        <section id="menu" className="wrap grid items-start gap-10 py-12 lg:grid-cols-[3fr_2fr]">
+        <section id="menu" className="wrap grid items-start gap-10 py-14 lg:grid-cols-[3fr_2fr]">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-4xl font-extrabold">Menu</h2>
+              <h2 className="title" data-reveal>Menu</h2>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
                 <input type="checkbox" className="size-5 accent-leaf" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} />
                 Veg only
               </label>
             </div>
             {PLACE.menu.map((group) => (
-              <div key={group.section} className="mt-6">
+              <div key={group.section} className="mt-6" data-reveal>
                 <h3 className="border-b-2 border-ink pb-1 text-xl font-bold">{group.section}</h3>
                 <ul>
                   {group.items.filter((i) => !vegOnly || i.veg).map((i) => (
@@ -115,7 +135,7 @@ export default function App() {
             ))}
           </div>
 
-          <form id="order" className="grid scroll-mt-4 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-4"
+          <form id="order" className="grid scroll-mt-20 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-20"
             onSubmit={(e) => { const v = values(e); if (lines.length) send(orderMessage(PLACE.name, lines, { name: v.name, note: v.note })); }}>
             <h2 className="text-2xl font-extrabold">Your order</h2>
             {lines.length === 0 ? (
@@ -139,10 +159,16 @@ export default function App() {
           </form>
         </section>
 
-        <section id="table" className="bg-haldi py-12">
+        <Steps title="How ordering works" steps={[
+          ["Pick your dishes", "Press Add next to anything on the menu. The total updates as you go."],
+          ["Send on WhatsApp", "One button opens WhatsApp with your order already written out."],
+          ["We confirm", "The restaurant replies with the pickup or delivery time."],
+        ]} />
+
+        <section id="table" className="bg-haldi py-14">
           <form className="wrap grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
             onSubmit={(e) => { const v = values(e); send(bookingMessage(PLACE.name, v as { name: string; people: string; date: string; time: string })); }}>
-            <h2 className="text-3xl font-extrabold sm:col-span-2 lg:col-span-5">Book a table</h2>
+            <h2 className="title sm:col-span-2 lg:col-span-5" data-reveal>Book a table</h2>
             <label className="label">Name
               <input className="field" name="name" required maxLength={60} pattern=".*\S.*" autoComplete="name" />
             </label>
@@ -159,8 +185,20 @@ export default function App() {
           </form>
         </section>
 
-        <section id="visit" className="wrap py-12">
-          <h2 className="text-4xl font-extrabold">Visit us</h2>
+        <Faq items={[
+          ["Do you take online payment?", "No. This sample site takes no payment. Pay at the restaurant or on delivery."],
+          ["Is the menu final?", "No. Dishes and prices here are samples. The real restaurant sets its own."],
+          ["Can I book for a big group?", "Yes. Put the number of people in the form and add details on WhatsApp."],
+          ["Are there veg options?", "Yes. Tick Veg only above the menu to hide everything else."],
+        ]} />
+
+        <Band image="band" title="Hungry yet?">
+          <a className="btn btn-light" href="#menu">Order now</a>
+          <a className="btn btn-ghost" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Find us</a>
+        </Band>
+
+        <section id="visit" className="wrap py-14">
+          <h2 className="title" data-reveal>Visit us</h2>
           <p className="mt-3 text-lg">{PLACE.hoursText}</p>
           <p className="text-muted">{PLACE.address}</p>
           <a className="btn btn-outline mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>

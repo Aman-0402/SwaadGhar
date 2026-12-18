@@ -37,5 +37,5 @@ export const PLACE = {
   ],
 };
 
-// "Website by" line. Fill in your own name and number.
-export const DEVELOPER = { name: "Your web developer", phone: "" };
+// "Website by" line.
+export const DEVELOPER = { name: "Aman Raj", phone: "9852104967" };
