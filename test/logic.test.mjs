@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage } from "../src/logic.js";
+import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, tableMessage, tableNumber } from "../src/logic.js";
 
 const menu = [{ section: "A", items: [{ name: "Roti", price: 20 }, { name: "Dal", price: 160 }] }];
 
@@ -19,4 +19,15 @@ test("order lines, total and message", () => {
 test("booking message", () => {
   assert.equal(bookingMessage("The Family Table", { name: "Ravi", people: "4", date: "2026-12-20", time: "20:00" }),
     "Table booking for The Family Table\nName: Ravi\nPeople: 4\nDate: 20-12-2026\nTime: 20:00");
+});
+
+test("only real table numbers are accepted", () => {
+  assert.equal(tableNumber("5"), 5);
+  for (const bad of [null, "", "0", "41", "-3", "2.5", "1e1", "5a"]) assert.equal(tableNumber(bad), null, String(bad));
+});
+
+test("table order message", () => {
+  const lines = cartLines(menu, { Dal: 2 });
+  assert.equal(tableMessage("The Family Table", 5, lines, { name: "", note: " less spicy " }),
+    "Table 5 order for The Family Table\n2 x Dal = Rs 320\nTotal: Rs 320\nNote: less spicy");
 });

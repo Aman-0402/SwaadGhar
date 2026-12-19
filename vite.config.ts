@@ -30,6 +30,7 @@ export default defineConfig(({ command }) => ({
       about: fileURLToPath(new URL("./about/index.html", import.meta.url)),
       gallery: fileURLToPath(new URL("./gallery/index.html", import.meta.url)),
       contact: fileURLToPath(new URL("./contact/index.html", import.meta.url)),
+      tables: fileURLToPath(new URL("./tables/index.html", import.meta.url)),
       },
     },
   },

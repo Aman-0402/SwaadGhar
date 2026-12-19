@@ -11,6 +11,7 @@ A frontend-only sample website for restaurants, shown to business owners in Boka
 
 | Page | URL | What it holds |
 |---|---|---|
+| Table QR cards | `/tables/` | Printable card for each table. Scanning opens the menu for that table |
 | Home | `/` | Hero with a turning 3D table of hot dishes (veg and non-veg), stats strip, the signature tool, marquee, steps, FAQ |
 | Menu | `/menu/` | Main page: the full offer and the booking or order form |
 | About | `/about/` | Story and team |

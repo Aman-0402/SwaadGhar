@@ -246,3 +246,45 @@ h1, h2, h3, dt { font-family: var(--font-display); }
 /* Signature dishes on Home. */
 .sig-top { display: grid; place-items: center; padding: 1.5rem 1.5rem 0.75rem; }
 @media (prefers-reduced-motion: reduce) { .plate-steam { display: none; } .plate img { transition: none; } }
+
+/* Ordering from the table. */
+.qr-promo { display: grid; gap: 2rem; align-items: center; border-radius: 1.5rem; padding: 1.75rem 1.25rem; color: #fff; background: radial-gradient(120% 90% at 0 0, oklch(36% 0.065 165), oklch(19% 0.035 165)); }
+@media (min-width: 900px) { .qr-promo { grid-template-columns: minmax(0, 1fr) 19rem; padding: 2.75rem 3rem; } }
+.qr-list { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+.qr-list li { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; }
+.qr-list span { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 99px; background: var(--color-gold); color: var(--color-ink); font-weight: 800; }
+.qr-card { justify-self: center; width: 100%; max-width: 19rem; margin-inline: auto; display: grid; justify-items: center; gap: 0.35rem; border-radius: 0.75rem; border: 2px solid var(--color-gold); outline: 1px solid var(--color-gold); outline-offset: -8px; background: #fbf6ea; color: var(--color-ink); padding: 1.25rem 1rem; text-align: center; }
+.qr-house { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.25em; text-transform: uppercase; color: oklch(47% 0.09 75); }
+.qr-head { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; color: var(--color-royal); }
+.qr { width: min(100%, 12rem); height: auto; aspect-ratio: 1; border-radius: 0.5rem; }
+.qr-table { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; }
+.qr-steps { font-size: 0.75rem; color: var(--color-muted); }
+.qr-open { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: var(--color-royal); text-decoration: underline; text-underline-offset: 4px; }
+.qr-grid { display: grid; gap: 1rem; margin-top: 2rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.table-bar { background: oklch(26% 0.05 165); color: #fff; padding-block: 0.9rem; border-bottom: 2px solid var(--color-gold); }
+.table-leave { min-height: 2.75rem; font-weight: 700; color: var(--color-gold); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ticket { margin: auto; width: min(100% - 1.5rem, 26rem); max-height: calc(100dvh - 1.5rem); overflow: auto; border: 2px solid var(--color-gold); border-radius: 0.75rem; background: #fbf6ea; color: var(--color-ink); padding: 1.5rem 1.25rem; text-align: center; }
+.ticket::backdrop { background: oklch(10% 0.02 165 / 0.8); }
+.ticket .mc-house { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: oklch(47% 0.09 75); }
+.ticket h2 { font-size: 3rem; font-weight: 700; line-height: 1.1; color: var(--color-royal); }
+.ticket-when { font-size: 0.9rem; color: var(--color-muted); }
+.ticket ul { margin-top: 1rem; border-block: 2px solid var(--color-ink); text-align: left; }
+.ticket li { display: flex; gap: 0.75rem; padding: 0.55rem 0; font-size: 1.15rem; font-weight: 700; }
+.ticket li + li { border-top: 1px dashed color-mix(in oklab, var(--color-ink) 35%, transparent); }
+.ticket li span:nth-child(2) { flex: 1; min-width: 0; }
+.ticket-total { display: flex; justify-content: space-between; padding: 0.6rem 0; font-size: 1.4rem; font-weight: 800; }
+.ticket-note { font-weight: 700; overflow-wrap: anywhere; }
+html:has(.ticket[open]) { overflow: hidden; }
+
+/* Only the cards go on paper: six to a sheet. */
+@media print {
+  /* Only on the cards page, so a printed menu keeps its heading. */
+  html[data-page="tables"] :is(header, footer, nav, .no-print, .intro-screen), html[data-page="tables"] body > :is(div:not(#root), span) { display: none !important; }
+  html[data-page="tables"] body { background: #fff; }
+  .qr-page { padding-block: 0; }
+  .qr-grid { grid-template-columns: repeat(2, 1fr); gap: 6mm; margin: 0; }
+  .qr-grid li { break-inside: avoid; }
+  .qr-card { max-width: none; height: 87mm; align-content: center; gap: 1mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .qr { width: 45mm; }
+  @page { margin: 10mm; }
+}

@@ -34,6 +34,7 @@ Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.
 | `/menu/` | Main | Menu, cart and the order form |
 | `/about/` | About | Story, photo, FAQ |
 | `/contact/` | Contact | Hours, address, map link, WhatsApp |
+| `/tables/` | Table QR cards | Printable cards, one per table (footer link) |
 
 To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
 
@@ -42,6 +43,7 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 - Printed-style menu card with a picture and a line for every dish, and an All / Veg / Non-veg filter
 - Cart that builds a WhatsApp order
 - Table booking form
+- Ordering from the table: each table's QR code opens `menu/?table=N`; the guest shows the order to a waiter or sends it on WhatsApp. No backend
 - Signature dishes with their pictures
 - Phone action bar
 - Photo hero, scroll animation, card tilt, photo strip, how-it-works steps, questions and closing photo band
@@ -63,6 +65,8 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/food.ts`, `src/dishes.ts` | 13 dishes built in code (8 on the table), and the picture for each menu item |
 | `src/stills.ts` | Dev only: remakes `public/photos/dish-*.webp` after a change to `food.ts` |
 | `src/MenuCard.tsx` | The printed-style menu card and the round dish picture (`DishPlate`) |
+| `src/TableOrder.tsx` | Order from the table: Home section, table bar, waiter ticket, printable cards (`/tables/`) |
+| `src/table.ts`, `src/Qr.tsx` | Table number from `?table=`, kept in the tab; QR codes drawn in the browser (`qrcode-generator`) |
 | `src/Mark.tsx` | Veg and non-veg mark |
 | `src/Loader.tsx`, `src/loader3d.ts` | Intro, once per visit |
 | `src/Cloche.tsx` | Flat serving cover for the phone intro and hero |
@@ -82,6 +86,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: order from the table by QR code, frontend only. `?table=1..40` switches the menu to table mode (no intro, order kept through reloads, "Show order to waiter" ticket, WhatsApp as the second way). `/tables/` prints six cards to an A4 sheet; the codes hold the address of the site they are printed from. Nothing reaches the kitchen by itself: that needs a waiter or WhatsApp.
 - 2026-12-20: new menu card at the owner's request: ivory card with a gold frame, a heading per course, dotted price lines, a true picture of every dish (five more were modelled) and a matching order slip. Home signature cards use the same pictures. A dish's line of text is `note` in `src/site.ts`.
 - 2026-12-20: hero is now a round family table with 8 hot dishes, 4 veg and 4 non-veg, with steam, bubbling gravy and sizzling sparks. Filter, drag or click to turn, "Add to order". The intro cover now lifts off a mutton handi. Phones show pictures of the same dishes and never load Three.js. Food made about 25% larger at the owner's request.
 - 2026-12-20: renamed to The Family Table. Added "Moments at our table" on Home and more gallery photos; every photo is colour graded to one warm, candlelit look.

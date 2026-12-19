@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Cloche } from "./Cloche";
 import { PLACE } from "./site";
+import { table } from "./table";
+import { page } from "./nav";
 
 const KEY = "swaadghar-intro";
 const SECONDS = 4;
@@ -11,6 +13,8 @@ const onPhone = () => !matchMedia("(min-width: 760px)").matches;
 /** Show the intro once per visit, and not with reduced motion. Wide screens also need WebGL2. `?intro` forces it. */
 function wantsIntro() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  // Someone at a table came to order, and the cards page is for printing.
+  if (table || page === "tables") return false;
   try {
     if (!onPhone() && typeof WebGL2RenderingContext === "undefined") return false; // a failed context closes the intro
     if (new URLSearchParams(location.search).has("intro")) return true;

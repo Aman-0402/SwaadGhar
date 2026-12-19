@@ -1,12 +1,14 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { UtensilsCrossed, MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
-import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, whatsappUrl } from "./logic.js";
+import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, tableMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { Feast } from "./Feast";
 import { Mark } from "./Mark";
 import { DishPlate, MenuCard } from "./MenuCard";
+import { TableBar, TableCards, TablePromo, Ticket } from "./TableOrder";
+import { saveCart, savedCart, table } from "./table";
 import { ContactCards } from "./cards";
 import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
@@ -14,7 +16,13 @@ import { MealPicker, STATS, WORDS } from "./extras";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
 
-const startCart = () => Object.fromEntries((new URLSearchParams(location.search).get("add") ?? "").split("|").filter((n) => PLACE.menu.some((g) => g.items.some((i) => i.name === n))).map((n) => [n, 1]));
+const startCart = () => {
+  const cart = savedCart();
+  for (const n of (new URLSearchParams(location.search).get("add") ?? "").split("|")) {
+    if (PLACE.menu.some((g) => g.items.some((i) => i.name === n))) cart[n] ||= 1;
+  }
+  return cart;
+};
 const picks = PLACE.picks.flatMap((name) => PLACE.menu.flatMap((g) => g.items).filter((i) => i.name === name));
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
 const send = (text: string) => window.open(whatsappUrl(PLACE.phone, text), "_blank", "noopener");
@@ -26,7 +34,7 @@ const values = (e: FormEvent<HTMLFormElement>) => {
 type Line = { name: string; qty: number; amount: number };
 
 const NAV = [["Home", ""], ["Menu", "menu/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
-const current = { home: "", main: "menu/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
+const current = { home: "", main: "menu/", about: "about/", gallery: "gallery/", contact: "contact/", tables: "tables/" }[page];
 
 /** Banner and sticky header, shared by every page. */
 function Header({ count }: { count: number }) {
@@ -62,6 +70,7 @@ function Footer({ count, total }: { count: number; total: number }) {
           </div>
           <nav aria-label="Footer pages" className="flex flex-wrap gap-x-5 gap-y-1">
             {NAV.map(([label, slug]) => <a key={label} href={href(slug)} className="hover:underline">{label}</a>)}
+            <a href={href("tables/")} className="hover:underline">Table QR cards</a>
           </nav>
           <p className="md:text-right">
             Website by {DEVELOPER.phone
@@ -72,8 +81,10 @@ function Footer({ count, total }: { count: number; total: number }) {
       </footer>
 
       <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 flex gap-2 border-t border-line bg-white p-3 md:hidden">
-        {PLACE.phone && <a className="btn btn-outline flex-1" href={`tel:+91${PLACE.phone}`}><Phone size={18} aria-hidden />Call</a>}
-        <a className="btn btn-outline flex-1" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+        {!table && PLACE.phone && <a className="btn btn-outline flex-1" href={`tel:+91${PLACE.phone}`}><Phone size={18} aria-hidden />Call</a>}
+        {table
+          ? <a className="btn btn-outline flex-1" href={href("menu/")}>Table {table} menu</a>
+          : <a className="btn btn-outline flex-1" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>}
         <a className="btn btn-main flex-1" href={page === "main" ? "#order" : href("menu/#order")}>{count ? `${count} ${count === 1 ? "item" : "items"}, Rs ${total}` : "Order"}</a>
       </nav>
     </>
@@ -115,6 +126,8 @@ function Home() {
       </section>
 
       <div className="py-4"><PhotoStrip names={["s1", "s2", "s4", "s6", "s7", "s9", "s3", "s8"]} /></div>
+
+      <TablePromo />
 
       <section className="wrap py-14">
         <h2 className="title" data-reveal>Moments at our table</h2>
@@ -172,17 +185,29 @@ function Home() {
   );
 }
 
-function Menu({ cart, change, lines, total }: { cart: Record<string, number>; change: (n: string, d: number) => void; lines: Line[]; total: number }) {
+function Menu({ cart, change, clear, lines, total }: { cart: Record<string, number>; change: (n: string, d: number) => void; clear: () => void; lines: Line[]; total: number }) {
+  const [ticket, setTicket] = useState<{ name: string; note: string } | null>(null);
+  const onWhatsApp = (form: HTMLFormElement) => {
+    const v = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (table) send(tableMessage(PLACE.name, table, lines, { name: v.name, note: v.note }));
+  };
   return (
     <>
-      <PageHead title="Our menu" text="Veg and non-veg, made fresh every day. Add dishes and send the order on WhatsApp." image="s3" />
+      {table
+        ? <TableBar table={table} />
+        : <PageHead title="Our menu" text="Veg and non-veg, made fresh every day. Add dishes and send the order on WhatsApp." image="s3" />}
       <div className="mc-table">
       <section className="wrap grid items-start gap-8 py-10 md:py-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <MenuCard cart={cart} change={change} />
 
         <form id="order" className="mc-slip grid scroll-mt-20 gap-4 p-6 sm:p-7"
-          onSubmit={(e) => { const v = values(e); if (lines.length) send(orderMessage(PLACE.name, lines, { name: v.name, note: v.note })); }}>
-          <h2 className="text-center text-3xl font-semibold">Your order</h2>
+          onSubmit={(e) => {
+            const v = values(e);
+            if (!lines.length) return;
+            if (table) setTicket({ name: v.name, note: v.note });
+            else send(orderMessage(PLACE.name, lines, { name: v.name, note: v.note }));
+          }}>
+          <h2 className="text-center text-3xl font-semibold">{table ? `Table ${table} order` : "Your order"}</h2>
           <p className="mc-rule" aria-hidden><span>✦</span></p>
           {lines.length === 0 ? (
             <p className="text-muted">Nothing added yet. Press Add next to a dish.</p>
@@ -194,17 +219,31 @@ function Menu({ cart, change, lines, total }: { cart: Record<string, number>; ch
               <li className="mt-2 flex justify-between border-t-2 border-ink pt-2 text-xl font-extrabold"><span>Total</span><span>Rs {total}</span></li>
             </ul>
           )}
-          <label className="label">Your name
-            <input className="field" name="name" required maxLength={60} pattern=".*\S.*" autoComplete="name" />
+          <label className="label">{table ? "Your name (optional)" : "Your name"}
+            <input className="field" name="name" required={!table} maxLength={60} pattern=".*\S.*" autoComplete="name" />
           </label>
           <label className="label">Note (optional)
             <textarea className="field min-h-16 py-2" name="note" maxLength={300} placeholder="Less spicy, pickup time" />
           </label>
-          <button className="btn btn-main" type="submit" disabled={!lines.length}><MessageCircle size={18} aria-hidden />Send order on WhatsApp</button>
-          <p className="text-sm text-muted">The restaurant confirms on WhatsApp. This website takes no payment and stores nothing.</p>
+          {table ? (
+            <>
+              <button className="btn btn-main" type="submit" disabled={!lines.length}>Show order to waiter</button>
+              <button className="btn btn-outline" type="button" disabled={!lines.length} onClick={(e) => onWhatsApp(e.currentTarget.form!)}><MessageCircle size={18} aria-hidden />Send on WhatsApp</button>
+              <p className="text-sm text-muted">Your order reaches the kitchen only when a waiter takes it or you send it. This website takes no payment and saves nothing on a server.</p>
+            </>
+          ) : (
+            <>
+              <button className="btn btn-main" type="submit" disabled={!lines.length}><MessageCircle size={18} aria-hidden />Send order on WhatsApp</button>
+              <p className="text-sm text-muted">The restaurant confirms on WhatsApp. This website takes no payment and saves nothing on a server.</p>
+            </>
+          )}
         </form>
       </section>
       </div>
+      {ticket && table && (
+        <Ticket table={table} lines={lines} total={total} name={ticket.name} note={ticket.note}
+          onClose={() => setTicket(null)} onDone={() => { clear(); setTicket(null); }} />
+      )}
     </>
   );
 }
@@ -237,6 +276,7 @@ function About() {
         ["Are the prices up to date?", "Prices are listed on the menu page. Ask on WhatsApp if something changed."],
         ["Can I book for a big group?", "Yes. Put the number of people in the form and add details on WhatsApp."],
         ["Are there veg options?", "Yes. Choose Veg at the top of the menu to hide everything else."],
+        ["Can I order from my table?", "Yes. Scan the QR code on the table, pick your dishes and show the order to your waiter."],
       ]} />
       <Band image="band" title="Come and eat with us">
         <a className="btn btn-light" href={href("contact/#table")}>Book a table</a>
@@ -284,19 +324,21 @@ export default function App(): ReactNode {
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const change = (name: string, delta: number) => setCart((c) => changeQty(c, name, delta));
+  useEffect(() => saveCart(cart), [cart]);
 
   return (
     <>
       <Header count={count} />
       <main>
         {page === "home" && <Home />}
-        {page === "main" && <Menu cart={cart} change={change} lines={lines} total={total} />}
+        {page === "main" && <Menu cart={cart} change={change} clear={() => setCart({})} lines={lines} total={total} />}
         {page === "about" && <About />}
         {page === "gallery" && (<>
                     <PageHead title="Gallery" text="A look around." image="s6" />
                     <Gallery names={["hero","band","p1","p2","p3","p4","s1","s2","s3","s4","s5","s6","s7","s8","s9"]} />
         </>)}
         {page === "contact" && <Contact today={today} />}
+        {page === "tables" && <TableCards />}
       </main>
       <Footer count={count} total={total} />
     </>

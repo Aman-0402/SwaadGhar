@@ -30,3 +30,21 @@ export function bookingMessage(place, { name, people, date, time }) {
     `Time: ${time}`,
   ].join("\n");
 }
+
+export const MAX_TABLES = 40;
+
+/** A table number from a QR address, or null when it is not one. */
+export function tableNumber(value) {
+  const n = Number(value);
+  return /^\d{1,2}$/.test(value ?? "") && n >= 1 && n <= MAX_TABLES ? n : null;
+}
+
+export function tableMessage(place, table, lines, { name, note }) {
+  return [
+    `Table ${table} order for ${place}`,
+    name.trim() && `Name: ${name.trim()}`,
+    ...lines.map((l) => `${l.qty} x ${l.name} = Rs ${l.amount}`),
+    `Total: Rs ${cartTotal(lines)}`,
+    note.trim() && `Note: ${note.trim()}`,
+  ].filter(Boolean).join("\n");
+}

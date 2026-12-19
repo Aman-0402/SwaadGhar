@@ -90,7 +90,7 @@ export function MenuCard({ cart, change }: { cart: Record<string, number>; chang
         ) : null;
       })}
 
-      <p className="mc-foot">Prices in rupees. Send your order on WhatsApp and the restaurant confirms it.</p>
+      <p className="mc-foot">Prices in rupees. Order from your table or on WhatsApp.</p>
     </article>
   );
 }
