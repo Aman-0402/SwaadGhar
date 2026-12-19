@@ -57,6 +57,10 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
 | `src/Hero3D.tsx`, `src/wants3d.ts` | 3D object in the hero, loaded on demand |
+| `src/Loader.tsx`, `src/loader3d.ts` | Intro, once per visit |
+| `src/Cloche.tsx` | Flat serving cover for the phone intro and hero |
+| `src/steam.ts` | Soft steam shared by hero and intro |
+| `src/cards.tsx` | Contact cards |
 | `src/index.css` | Theme colours, fonts, buttons |
 | `public/photos/` | hero, band, p1 to p4, s1 to s6 (webp) |
 | `PHOTOS.md` | Source and licence of every photo |
@@ -71,6 +75,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: new theme at the owner's request: fine family dining instead of home-style. Deep green, gold and ivory; Playfair Display headings and Mulish text; headline "Where family moments are served"; new hero, closing and About photos; porcelain hero bowl; intro is now a gold serving cover lifting from a candlelit plate (`src/Cloche.tsx` replaces the handi).
+- 2026-12-20: full pass. 4-second intro once per visit: the lid comes off a steaming handi (replaced by the gold cover above) (`src/Loader.tsx`; 3D in `src/loader3d.ts` on wide screens, flat drawing on phones; `?intro` replays it). Hero bowl now holds paneer, cream and chillies with soft steam (`src/steam.ts`). Phones get a steaming handi in the hero. Menu has section chips and a photo per section. About gained a closing band. Contact is three cards with an open-now line and ready questions. Fixed the invisible second word strip and long-title wrapping; thin step borders; two gallery columns on phones that no longer jump while loading.
 - 2026-12-18: added README.md (what the site is, live link, pages).
 - First version of the demo: features above, tests, GitHub Pages deploy.
 - Redesign to the shared demo-site rules: width up to 1550px, CC0 stock photos with animated placeholders, scroll reveal, card tilt, photo strip, smooth scrolling, sticky header, steps, questions, closing band, Content Security Policy.
@@ -88,4 +94,5 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).
 - The owner's own photos in place of the stock ones.
-- Accessibility audit, speed budget and uptime monitoring have not been done.
+- Accessibility: checked 2026-12-20 with automated (axe) scans at 320 to 2560px. Not checked with a screen reader or on a real phone.
+- Speed budget and uptime monitoring are not set up.

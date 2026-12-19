@@ -2,19 +2,22 @@ import { useEffect, useRef } from "react";
 import {
   ACESFilmicToneMapping, AmbientLight, DirectionalLight, Group, Material, Mesh, PMREMGenerator, PerspectiveCamera,
   PointLight, SRGBColorSpace, Scene, WebGLRenderer,
-  CylinderGeometry, DoubleSide, LatheGeometry, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector2,
+  BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, LatheGeometry, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector2,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { makeSteam } from "./steam";
 
 const ACCENT = 0xffb347;
 
-/** A steaming curry bowl with rising steam puffs. */
+/** A steaming curry in a porcelain bowl with a gold rim. */
 function build() {
-  const clay = new MeshStandardMaterial({ color: 0x8c2f1c, roughness: 0.55, metalness: 0.1, side: DoubleSide });
-  const rim = new MeshStandardMaterial({ color: 0xf5c453, roughness: 0.4, metalness: 0.4 });
+  const clay = new MeshStandardMaterial({ color: 0xf1ead9, roughness: 0.22, metalness: 0.05, side: DoubleSide });
+  const rim = new MeshStandardMaterial({ color: 0xd9b063, roughness: 0.22, metalness: 1 });
   const curry = new MeshStandardMaterial({ color: 0x8f3d0a, roughness: 0.35, emissive: 0x2a0f00, emissiveIntensity: 0.3 });
   const leafMat = new MeshStandardMaterial({ color: 0x3f9a4b, roughness: 0.7 });
-  const steam = new MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, roughness: 1, depthWrite: false });
+  const paneer = new MeshStandardMaterial({ color: 0xf6d9a0, roughness: 0.6 });
+  const cream = new MeshStandardMaterial({ color: 0xfff1d8, roughness: 0.3 });
+  const royal = new MeshStandardMaterial({ color: 0xc3200f, roughness: 0.35 });
 
   const profile = [[0, 0], [0.9, 0], [1.5, 0.5], [1.85, 1.15], [1.9, 1.3], [1.8, 1.3], [1.75, 1.15], [1.4, 0.6], [0.85, 0.12], [0, 0.12]].map(([x, y]) => new Vector2(x, y));
   const dish = new Group();
@@ -33,26 +36,35 @@ function build() {
     leaf.rotation.y = -a;
     dish.add(leaf);
   }
+  const cube = new BoxGeometry(0.36, 0.24, 0.36);
+  [[0.9, 0.5], [-0.8, 0.8], [-1.05, -0.45], [0.25, -1.05], [0.1, 0.35], [-0.2, -0.3]].forEach(([x, z], i) => {
+    const p = new Mesh(cube, paneer);
+    p.position.set(x, 1.07, z);
+    p.rotation.set(0.2 * Math.sin(i), i * 1.1, 0.2 * Math.cos(i));
+    dish.add(p);
+  });
+  const swirl = new Mesh(new TorusGeometry(0.62, 0.045, 8, 48, Math.PI * 1.5), cream);
+  swirl.rotation.x = Math.PI / 2;
+  swirl.position.y = 1.04;
+  dish.add(swirl);
+  for (const [x, z, a] of [[1.15, -0.55, 0.7], [-0.45, 1.15, 2.4]]) {
+    const c = new Mesh(new ConeGeometry(0.11, 0.85, 16), royal);
+    c.position.set(x, 1.16, z);
+    c.rotation.set(Math.PI / 2, 0, a);
+    dish.add(c);
+  }
   dish.position.y = -1.2;
   dish.scale.setScalar(0.95);
   const group = new Group();
   group.add(dish);
-  const puffs = Array.from({ length: 9 }, (_, i) => {
-    const m = new Mesh(new SphereGeometry(0.28, 14, 10), steam.clone());
-    group.add(m);
-    return { m, o: i / 9, x: Math.sin(i * 2.4), z: Math.cos(i * 1.7) };
-  });
+  const steam = makeSteam(18);
+  steam.sprites.forEach((s) => group.add(s));
   const tick = (t: number, px: number, py: number) => {
     dish.rotation.y = t * 0.3 + px * 0.25;
     dish.rotation.x = 0.28 + py * 0.1;
-    for (const p of puffs) {
-      const k = (t * 0.22 + p.o) % 1;
-      p.m.position.set(p.x * (0.5 + k * 0.4) + Math.sin(t + p.o * 9) * 0.2, -0.1 + k * 3.3, p.z * 0.4);
-      p.m.scale.setScalar(0.5 + k * 1.3);
-      (p.m.material as MeshStandardMaterial).opacity = 0.22 * Math.sin(Math.PI * k);
-    }
+    steam.move(t * 0.9, 0.8, -0.1, 3.4);
   };
-  return { group, tick };
+  return { group, tick, steam };
 }
 
 /** A steaming curry bowl that turns slowly and leans towards the pointer. Drawing stops off screen and in hidden tabs. */
@@ -79,7 +91,7 @@ export default function Hero3D() {
     accent.position.set(-3.5, -1, 3);
     scene.add(accent);
 
-    const { group, tick } = build();
+    const { group, tick, steam } = build();
     scene.add(group);
 
     const camera = new PerspectiveCamera(32, 1, 0.1, 50);
@@ -112,7 +124,8 @@ export default function Hero3D() {
     let last = performance.now();
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
-      if (!onScreen || document.hidden) {
+      // Also rests while the intro covers the page.
+      if (!onScreen || document.hidden || document.documentElement.classList.contains("intro")) {
         last = now;
         return;
       }
@@ -133,6 +146,7 @@ export default function Hero3D() {
         o.geometry.dispose();
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: Material) => m.dispose());
       });
+      steam.dispose();
       scene.environment?.dispose();
       pmrem.dispose();
       renderer.dispose();

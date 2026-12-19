@@ -1,0 +1,115 @@
+import {
+  ACESFilmicToneMapping, AmbientLight, DirectionalLight, DoubleSide, Group, LatheGeometry, Material, Mesh, MeshStandardMaterial,
+  CylinderGeometry, PerspectiveCamera, PMREMGenerator, PointLight, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, WebGLRenderer,
+} from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { makeSteam } from "./steam";
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const ramp = (t: number, a: number, b: number) => {
+  const v = clamp((t - a) / (b - a));
+  return v * v * (3 - 2 * v);
+};
+const lathe = (points: number[][], mat: Material) => new Mesh(new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), 72), mat);
+
+/** A candlelit plate under a gold serving cover. The cover lifts and steam rises. */
+export function startLoader(host: HTMLElement) {
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  host.appendChild(renderer.domElement);
+
+  const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.add(new AmbientLight(0xffffff, 0.25));
+  const key = new DirectionalLight(0xfff1dc, 2.2);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+
+  const gold = new MeshStandardMaterial({ color: 0xd9b063, roughness: 0.2, metalness: 1, side: DoubleSide });
+  const china = new MeshStandardMaterial({ color: 0xf4efe3, roughness: 0.22, metalness: 0.05, side: DoubleSide });
+  const wax = new MeshStandardMaterial({ color: 0xf3ead8, roughness: 0.6 });
+  const fire = new MeshStandardMaterial({ color: 0xffb347, emissive: 0xffa024, emissiveIntensity: 2.4 });
+
+  const table = new Group();
+  table.add(lathe([[0, -1.2], [2.3, -1.2], [2.9, -0.98], [3.05, -0.94], [2.9, -0.9], [2.3, -1.08], [0, -1.08]], china));
+  const rim = new Mesh(new TorusGeometry(2.98, 0.045, 12, 96), gold);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = -0.94;
+  table.add(rim);
+
+  const lid = new Group();
+  lid.add(lathe([[2.05, 0], [2.02, 0.35], [1.8, 0.95], [1.35, 1.4], [0.75, 1.68], [0.14, 1.77], [0.14, 1.9], [0, 1.9]], gold));
+  const lip = new Mesh(new TorusGeometry(2.06, 0.08, 14, 96), gold);
+  lip.rotation.x = Math.PI / 2;
+  const knob = new Mesh(new SphereGeometry(0.24, 28, 20), gold);
+  knob.position.y = 2.06;
+  lid.add(lip, knob);
+
+  const flames = [-4.1, 4.1].map((x) => {
+    const candle = new Mesh(new CylinderGeometry(0.17, 0.17, 2.4, 24), wax);
+    candle.position.set(x, 0, -0.4);
+    const holder = new Mesh(new CylinderGeometry(0.32, 0.48, 0.22, 32), gold);
+    holder.position.set(x, -1.26, -0.4);
+    const flame = new Mesh(new SphereGeometry(0.14, 20, 16), fire);
+    flame.position.set(x, 1.45, -0.4);
+    const light = new PointLight(0xffa64d, 14, 9);
+    light.position.set(x, 1.6, 0);
+    table.add(candle, holder, flame, light);
+    return { flame, light };
+  });
+  scene.add(table, lid);
+
+  const steam = makeSteam(34);
+  steam.sprites.forEach((s) => scene.add(s));
+
+  const camera = new PerspectiveCamera(34, 1, 0.1, 60);
+  let distance = 13;
+  const size = () => {
+    const { width, height } = host.getBoundingClientRect();
+    renderer.setSize(width, height, false);
+    camera.aspect = width / Math.max(height, 1);
+    distance = 14 * Math.max(1, 1.2 / camera.aspect);
+    camera.updateProjectionMatrix();
+  };
+  size();
+  const resize = new ResizeObserver(size);
+  resize.observe(host);
+
+  let frame = 0;
+  const t0 = performance.now();
+  const draw = (now: number) => {
+    frame = requestAnimationFrame(draw);
+    const t = (now - t0) / 1000;
+    const arrive = ramp(t, 0, 1);
+    const open = ramp(t, 1.3, 2.3);
+    table.position.y = -0.4 - (1 - arrive) * 2.5;
+    table.rotation.y = -0.25 + t * 0.07;
+    lid.position.set(0, table.position.y - 1.02 + open * 2.5, 0);
+    lid.rotation.set(open * 0.28, t * 0.25, open * 0.12);
+    steam.move(t, open, table.position.y - 0.9, 3.6, 0.8);
+    flames.forEach(({ flame, light }, i) => {
+      const f = 1 + Math.sin(t * 11 + i * 2) * 0.1 + Math.sin(t * 23 + i) * 0.06;
+      flame.scale.set(0.85, 2.1 * f, 0.85);
+      light.intensity = 14 * f;
+    });
+    camera.position.set(0, 3.2, distance - ramp(t, 3.2, 4) * 4);
+    camera.lookAt(0, -0.2, 0);
+    renderer.render(scene, camera);
+  };
+  frame = requestAnimationFrame(draw);
+
+  return () => {
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    scene.traverse((o) => o instanceof Mesh && o.geometry.dispose());
+    steam.dispose();
+    [gold, china, wax, fire].forEach((m) => m.dispose());
+    scene.environment?.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  };
+}

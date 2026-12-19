@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PLACE } from "./site";
 import { href } from "./nav";
 
-export const WORDS = ["Tandoor", "Masala", "Biryani", "Chai", "Mithai", "Garam"];
+export const WORDS = ["Gather", "Celebrate", "Dine", "Toast", "Linger", "Together"];
 
 const all = PLACE.menu.flatMap((g) => g.items.map((i) => ({ ...i, section: g.section })));
 export const STATS = [
@@ -43,21 +43,21 @@ export function MealPicker() {
   return (
     <section className="wrap py-14">
       <div className="lab" data-reveal>
-        <h2>Cannot decide? Let us pick.</h2>
+        <h2>Plan tonight's table</h2>
         <div className="lab-grid">
           <div className="grid gap-5">
             <Group label="How spicy?" value={spice} set={setSpice} options={[["mild", "Mild"], ["medium", "Medium"], ["hot", "Hot"]]} />
             <Group label="What do you eat?" value={diet} set={setDiet} options={[["veg", "Vegetarian"], ["any", "Anything"]]} />
             <Group label="How hungry?" value={size} set={setSize} options={[["light", "A bite"], ["full", "A proper meal"], ["feast", "A feast"]]} />
           </div>
-          <div key={`${spice}${diet}${size}${turn}`} className="pop grid gap-3 rounded-2xl bg-haldi/40 p-5" aria-live="polite">
+          <div key={`${spice}${diet}${size}${turn}`} className="pop grid gap-3 rounded-2xl bg-gold/40 p-5" aria-live="polite">
             <p className="text-sm font-bold uppercase tracking-widest">Your meal</p>
             <ul className="grid gap-2">
               {meal.map((i) => <li key={i.name} className="flex justify-between gap-3 text-lg font-semibold"><span>{i.name}</span><span className="tabular-nums">Rs {i.price}</span></li>)}
             </ul>
             <p className="flex justify-between border-t-2 border-ink pt-2 text-2xl font-extrabold"><span>Total</span><span>Rs {total}</span></p>
             <div className="flex flex-wrap gap-2">
-              <a className="btn btn-red" href={href(`menu/?add=${encodeURIComponent(meal.map((i) => i.name).join("|"))}#order`)}>Order this meal</a>
+              <a className="btn btn-main" href={href(`menu/?add=${encodeURIComponent(meal.map((i) => i.name).join("|"))}#order`)}>Order this meal</a>
               <button type="button" className="btn btn-outline" onClick={() => setTurn((t) => t + 1)}>Another idea</button>
             </div>
           </div>

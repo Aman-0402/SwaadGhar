@@ -1,16 +1,19 @@
 @import "tailwindcss";
 @import "./fx.css";
-@import "@fontsource-variable/baloo-2";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/mulish";
 
 @theme {
-  --font-sans: "Baloo 2 Variable", system-ui, sans-serif;
-  --color-page: oklch(98% 0.005 30);
-  --color-ink: oklch(24% 0.04 30);
-  --color-muted: oklch(47% 0.035 30);
-  --color-line: oklch(89% 0.015 30);
-  --color-chilli: oklch(49% 0.18 28);
-  --color-haldi: oklch(85% 0.15 85);
+  --font-sans: "Mulish Variable", system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", Georgia, serif;
+  --color-page: oklch(97% 0.012 85);
+  --color-ink: oklch(23% 0.03 165);
+  --color-muted: oklch(46% 0.025 160);
+  --color-line: oklch(88% 0.025 85);
+  --color-royal: oklch(32% 0.065 165);
+  --color-gold: oklch(80% 0.105 85);
   --color-leaf: oklch(52% 0.13 148);
+  --color-nonveg: oklch(49% 0.18 28);
 }
 
 html { font-size: clamp(100%, 0.45vw + 0.5rem, 112.5%); }
@@ -41,6 +44,32 @@ body {
   @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base font-normal text-ink;
 }
 
+/* Intro (src/Loader.tsx). The screen fades as the steam clears. */
+html.intro, html.intro body { overflow: hidden; }
+.intro-screen { background: radial-gradient(90% 70% at 50% 45%, oklch(31% 0.065 165), oklch(13% 0.025 165) 75%); }
+.intro-screen.go { animation: intro-out 0.5s ease 3.5s forwards; }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+.intro-name { animation: rise-in 0.7s cubic-bezier(0.23, 1, 0.32, 1) 2s both; }
+.intro-tag { animation: rise-in 0.7s ease 2.4s both; }
+@keyframes rise-in { from { opacity: 0; translate: 0 2rem; } }
+
+.cloche { overflow: visible; }
+.steam { opacity: 0.55; stroke-dasharray: 30 24; animation: steam 1.8s linear infinite; }
+.steam.s2 { animation-delay: -0.6s; }
+.steam.s3 { animation-delay: -1.2s; }
+@keyframes steam { to { stroke-dashoffset: -108; } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 0.7s ease-in-out infinite alternate; }
+@keyframes flicker { to { scale: 0.88 1.14; rotate: 3deg; } }
+/* Phone intro: the plate settles, then the cover lifts. */
+.intro-cloche { width: min(84vw, 20rem); animation: plate-in 0.9s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.intro-cloche .lid { animation: lift 0.9s cubic-bezier(0.23, 1, 0.32, 1) 1.3s forwards; }
+.intro-cloche .steam { opacity: 0; animation: steam 1.4s linear infinite, steam-on 0.5s ease 1.5s forwards; }
+@keyframes plate-in { from { opacity: 0; translate: 0 3rem; } }
+@keyframes lift { to { translate: 0 -130px; opacity: 0.9; } }
+@keyframes steam-on { to { opacity: 0.85; } }
+/* Phone hero: the same drawing, closed. */
+.hero-cloche { width: min(46vw, 10.5rem); margin: 0.25rem auto -2rem; }
+
 @layer components {
   .btn {
     display: inline-flex;
@@ -49,8 +78,9 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.875rem;
-    border: 2px solid var(--color-line);
+    border-radius: 0.25rem;
+    letter-spacing: 0.03em;
+    border: 1.5px solid var(--color-line);
     background: white;
     color: var(--color-ink);
     padding: 0 1.1rem;
@@ -69,18 +99,18 @@ body {
   .btn:hover { transform: translateY(-2px); }
   .btn-light {
     border-color: white;
-    color: var(--color-chilli);
+    color: var(--color-royal);
   }
 
-  .btn-red {
-    border-color: var(--color-chilli);
-    background: var(--color-chilli);
+  .btn-main {
+    border-color: var(--color-royal);
+    background: var(--color-royal);
     color: white;
   }
 
   .btn-outline {
-    border-color: var(--color-chilli);
-    color: var(--color-chilli);
+    border-color: var(--color-royal);
+    color: var(--color-royal);
   }
 
   .btn-ghost {
@@ -93,12 +123,13 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px var(--color-haldi);
+  box-shadow: 0 0 0 6px var(--color-gold);
 }
 
-:root { --accent: var(--color-chilli); --on-accent: #fff; --surface: #fff; }
+:root { --accent: var(--color-royal); --on-accent: #fff; --surface: #fff; }
 section[id] { scroll-margin-top: 4.5rem; }
-@utility title { @apply text-4xl font-extrabold md:text-5xl; }
+@utility title { @apply font-display text-4xl font-semibold md:text-5xl; }
+h1, h2, h3, dt { font-family: var(--font-display); }
 
 .navlink { position: relative; padding: 0.25rem 0; }
 .navlink::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; clip-path: inset(0 100% 0 0); transition: clip-path 0.25s cubic-bezier(0.23, 1, 0.32, 1); }

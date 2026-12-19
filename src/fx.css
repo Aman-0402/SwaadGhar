@@ -15,7 +15,7 @@ html, body { overflow-x: clip; }
 .fx [data-reveal].in { opacity: 1; transform: none; }
 
 /* Words move but never fade, so the headline is painted at once. */
-.word { display: inline-block; white-space: pre; animation: word-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.word { display: inline-block; animation: word-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 @keyframes word-up { from { transform: translateY(0.5em) rotate(2deg); } }
 
 /* Full width photo behind a heading, slowly zooming. */
@@ -59,7 +59,7 @@ html.lenis { scroll-behavior: auto; }
 /* How it works, questions and closing band. --accent and --surface come from each site. */
 .steps { display: grid; gap: 1rem; margin-top: 2rem; }
 @media (min-width: 48rem) { .steps { grid-template-columns: repeat(3, 1fr); } }
-.steps li { border-top: 3px solid var(--accent); background: var(--surface); border-radius: 0 0 0.75rem 0.75rem; padding: 1.5rem; }
+.steps li { border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent); background: var(--surface); border-radius: 0.75rem; padding: 1.5rem; }
 .step-no { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 800; }
 .steps h3 { margin-top: 1rem; font-size: 1.25rem; font-weight: 800; }
 .steps p { margin-top: 0.5rem; opacity: 0.8; }
@@ -82,11 +82,13 @@ html.lenis { scroll-behavior: auto; }
 .band-actions a:hover { transform: translateY(-2px); }
 
 /* Gallery: photos flow in columns, each opens in a lightbox. */
-.gallery { columns: 1; column-gap: 1rem; }
+.gallery { columns: 2; column-gap: 0.5rem; }
 @media (min-width: 40rem) { .gallery { columns: 2; } }
 @media (min-width: 64rem) { .gallery { columns: 3; } }
 @media (min-width: 96rem) { .gallery { columns: 4; } }
-.gallery li { break-inside: avoid; margin-bottom: 1rem; }
+@media (min-width: 40rem) { .gallery { column-gap: 1rem; } }
+.gallery li { break-inside: avoid; margin-bottom: 0.5rem; }
+@media (min-width: 40rem) { .gallery li { margin-bottom: 1rem; } }
 .gallery button { display: block; width: 100%; cursor: zoom-in; overflow: hidden; border-radius: 0.75rem; background: var(--surface); }
 .gallery img { display: block; width: 100%; height: auto; transition: transform 0.5s ease; }
 .gallery button:hover img { transform: scale(1.05); }
@@ -111,10 +113,10 @@ html.lenis { scroll-behavior: auto; }
 [data-magnet] { transition: translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
 
 /* Shine that sweeps across solid buttons. */
-.btn-solid, .btn-red, .btn-taxi, .btn-volt, .btn-chalk { position: relative; overflow: hidden; }
-.btn-solid::after, .btn-red::after, .btn-taxi::after, .btn-volt::after, .btn-chalk::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; transform: translateX(-160%) skewX(-20deg);
+.btn-solid, .btn-main, .btn-taxi, .btn-volt, .btn-chalk { position: relative; overflow: hidden; }
+.btn-solid::after, .btn-main::after, .btn-taxi::after, .btn-volt::after, .btn-chalk::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; transform: translateX(-160%) skewX(-20deg);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent); transition: transform 0.7s ease; pointer-events: none; }
-.btn-solid:hover::after, .btn-red:hover::after, .btn-taxi:hover::after, .btn-volt:hover::after, .btn-chalk:hover::after { transform: translateX(420%) skewX(-20deg); }
+.btn-solid:hover::after, .btn-main:hover::after, .btn-taxi:hover::after, .btn-volt:hover::after, .btn-chalk:hover::after { transform: translateX(420%) skewX(-20deg); }
 
 .statrow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 2rem; padding-block: 3rem; }
 @media (min-width: 48rem) { .statrow { grid-template-columns: repeat(4, 1fr); } }
@@ -126,7 +128,7 @@ html.lenis { scroll-behavior: auto; }
 .marquee { overflow: hidden; padding-block: 1.5rem; }
 .marquee-track { display: flex; width: max-content; gap: 2.5rem; font-size: clamp(3rem, 8vw, 7rem); font-weight: 800; line-height: 1.1; text-transform: uppercase; white-space: nowrap;
   color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--accent) 70%, transparent); animation: marq 38s linear infinite; }
-.marquee-track.rev { animation-direction: reverse; -webkit-text-stroke-color: color-mix(in oklab, currentColor 35%, transparent); color: transparent; margin-top: 0.25rem; }
+.marquee-track.rev { animation-direction: reverse; -webkit-text-stroke-color: color-mix(in oklab, var(--color-ink) 55%, transparent); color: transparent; margin-top: 0.25rem; }
 .marquee-track span { display: flex; align-items: center; gap: 2.5rem; }
 .marquee-track i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--accent); }
 @keyframes marq { to { transform: translateX(-25%); } }
@@ -167,3 +169,10 @@ p, li { text-wrap: pretty; }
 .field:hover { border-color: color-mix(in oklab, currentColor 40%, transparent); }
 .field:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .field:user-invalid { border-color: oklch(50% 0.2 27); }
+
+/* Ready-made questions on Contact. */
+.ask { display: flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; border-radius: 0.75rem; border: 1px solid var(--color-line); padding: 0.5rem 0.9rem; font-weight: 700; transition: border-color 0.2s ease, background 0.2s ease; }
+.ask:hover { border-color: var(--color-royal); background: color-mix(in oklab, var(--color-royal) 6%, transparent); }
+
+/* Gold on the dark closing photo: the brand green would vanish into it. */
+.band-actions a { --accent: var(--color-gold); --on-accent: var(--color-ink); }

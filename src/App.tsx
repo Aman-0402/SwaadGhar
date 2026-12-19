@@ -5,6 +5,8 @@ import { DEVELOPER, PLACE } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { wants3D } from "./wants3d";
+import { ContactCards } from "./cards";
+import { Cloche } from "./Cloche";
 import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
 import { MealPicker, STATS, WORDS } from "./extras";
@@ -14,7 +16,6 @@ const Hero3D = lazy(() => import("./Hero3D"));
 
 const startCart = () => Object.fromEntries((new URLSearchParams(location.search).get("add") ?? "").split("|").filter((n) => PLACE.menu.some((g) => g.items.some((i) => i.name === n))).map((n) => [n, 1]));
 const picks = PLACE.picks.flatMap((name) => PLACE.menu.flatMap((g) => g.items).filter((i) => i.name === name));
-const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
 const send = (text: string) => window.open(whatsappUrl(PLACE.phone, text), "_blank", "noopener");
 const values = (e: FormEvent<HTMLFormElement>) => {
@@ -31,8 +32,8 @@ const current = { home: "", main: "menu/", about: "about/", gallery: "gallery/",
 function Mark({ veg }: { veg: boolean }) {
   return (
     <span role="img" aria-label={veg ? "Vegetarian" : "Non-vegetarian"} title={veg ? "Veg" : "Non-veg"}
-      className={`grid size-4 shrink-0 place-items-center border-2 ${veg ? "border-leaf" : "border-chilli"}`}>
-      <span className={veg ? "size-2 rounded-full bg-leaf" : "size-2 bg-chilli [clip-path:polygon(50%_0,100%_100%,0_100%)]"} />
+      className={`grid size-4 shrink-0 place-items-center border-2 ${veg ? "border-leaf" : "border-nonveg"}`}>
+      <span className={veg ? "size-2 rounded-full bg-leaf" : "size-2 bg-nonveg [clip-path:polygon(50%_0,100%_100%,0_100%)]"} />
     </span>
   );
 }
@@ -41,9 +42,9 @@ function Mark({ veg }: { veg: boolean }) {
 function Header({ count }: { count: number }) {
   return (
     <>
-      <header className="sticky top-0 z-20 bg-chilli/95 text-white backdrop-blur">
+      <header className="sticky top-0 z-20 bg-royal/95 text-white backdrop-blur">
         <div className="wrap flex items-center justify-between gap-3 py-3">
-          <a href={href("")} className="flex items-center gap-2 text-2xl font-extrabold"><Flame aria-hidden />{PLACE.name}</a>
+          <a href={href("")} className="flex items-center gap-2 font-display text-2xl font-semibold"><Flame aria-hidden />{PLACE.name}</a>
           <nav aria-label="Pages" className="hidden gap-6 font-semibold md:flex">
             {NAV.map(([label, slug]) => (
               <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>
@@ -74,7 +75,7 @@ function Footer({ count, total }: { count: number; total: number }) {
           </nav>
           <p className="md:text-right">
             Website by {DEVELOPER.phone
-              ? <a className="font-bold text-haldi underline" href={whatsappUrl(DEVELOPER.phone, `I want a website like ${PLACE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a>
+              ? <a className="font-bold text-gold underline" href={whatsappUrl(DEVELOPER.phone, `I want a website like ${PLACE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a>
               : <span className="font-bold">{DEVELOPER.name}</span>}
           </p>
         </div>
@@ -83,7 +84,7 @@ function Footer({ count, total }: { count: number; total: number }) {
       <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 flex gap-2 border-t border-line bg-white p-3 md:hidden">
         {PLACE.phone && <a className="btn btn-outline flex-1" href={`tel:+91${PLACE.phone}`}><Phone size={18} aria-hidden />Call</a>}
         <a className="btn btn-outline flex-1" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-        <a className="btn btn-red flex-1" href={page === "main" ? "#order" : href("menu/#order")}>{count ? `${count} ${count === 1 ? "item" : "items"}, Rs ${total}` : "Order"}</a>
+        <a className="btn btn-main flex-1" href={page === "main" ? "#order" : href("menu/#order")}>{count ? `${count} ${count === 1 ? "item" : "items"}, Rs ${total}` : "Order"}</a>
       </nav>
     </>
   );
@@ -92,7 +93,7 @@ function Footer({ count, total }: { count: number; total: number }) {
 /** Short photo banner that opens every page except Home. */
 function PageHead({ title, text, image = "band" }: { title: string; text: string; image?: string }) {
   return (
-    <section className="hero-photo flex min-h-[34svh] items-center py-12 text-white [--shade:linear-gradient(90deg,oklch(20%_0.06_28/0.92)_20%,oklch(20%_0.06_28/0.55)_70%,oklch(20%_0.06_28/0.3))]">
+    <section className="hero-photo flex min-h-[34svh] items-center py-12 text-white [--shade:linear-gradient(90deg,oklch(16%_0.035_165/0.92)_20%,oklch(16%_0.035_165/0.55)_70%,oklch(16%_0.035_165/0.3))] max-md:[--shade:oklch(16%_0.035_165/0.72)]">
       <img src={photo(image)} alt="" fetchPriority="high" />
       <div className="wrap relative">
         <h1 className="text-5xl font-extrabold leading-tight md:text-7xl"><Words text={title} /></h1>
@@ -106,19 +107,21 @@ function Home() {
   const [show3D] = useState(wants3D);
   return (
     <>
-      <section className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(20%_0.06_28/0.92)_20%,oklch(20%_0.06_28/0.6)_60%,oklch(20%_0.06_28/0.25))]">
+      <section className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(16%_0.035_165/0.92)_20%,oklch(16%_0.035_165/0.6)_60%,oklch(16%_0.035_165/0.25))]">
         <img src={photo("hero")} alt="" fetchPriority="high" />
         {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
         <div className="wrap relative">
-          <p className="font-bold uppercase tracking-widest text-haldi">{PLACE.tagline}</p>
+          <p className="font-bold uppercase tracking-widest text-gold">{PLACE.tagline}</p>
           <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[1.05] text-balance md:text-7xl 2xl:text-8xl">
-            <Words text="Ghar jaisa swaad, table par garam" />
+            <Words text="Where family moments are served" />
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/90">{PLACE.hoursText}. Pick your dishes and send the order on WhatsApp.</p>
+          <p className="mt-5 max-w-xl text-lg text-white/90">{PLACE.hoursText}. Book a table for the evening, or send your order on WhatsApp.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-light" href={href("menu/")}>See the menu</a>
-            <a className="btn btn-ghost" href={href("contact/#table")}>Book a table</a>
+            <a className="btn btn-light" href={href("contact/#table")}>Book a table</a>
+            <a className="btn btn-ghost" href={href("menu/")}>See the menu</a>
           </div>
+          {/* Phones get no 3D bowl, so a flat serving cover sits here. */}
+          <Cloche className="hero-cloche md:hidden" />
         </div>
       </section>
 
@@ -126,7 +129,7 @@ function Home() {
 
       <section className="wrap py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="title" data-reveal>House favourites</h2>
+          <h2 className="title" data-reveal>Our signatures</h2>
           <a className="btn btn-outline" href={href("menu/")}>Full menu</a>
         </div>
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,7 +158,7 @@ function Home() {
         ["We confirm", "The restaurant replies with the pickup or delivery time."],
       ]} />
 
-      <Band image="band" title="Hungry yet?">
+      <Band image="band" title="Tonight, sit down together">
         <a className="btn btn-light" href={href("menu/")}>Order now</a>
         <a className="btn btn-ghost" href={href("contact/")}><MapPin size={18} aria-hidden />Find us</a>
       </Band>
@@ -171,14 +174,18 @@ function Menu({ cart, change, lines, total }: { cart: Record<string, number>; ch
       <section className="wrap grid items-start gap-10 py-14 lg:grid-cols-[3fr_2fr]">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="title" data-reveal>Menu</h2>
+            <h2 className="title" data-reveal>Pick your dishes</h2>
             <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
               <input type="checkbox" className="size-5 accent-leaf" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} />
               Veg only
             </label>
           </div>
-          {PLACE.menu.map((group) => (
-            <div key={group.section} className="mt-6" data-reveal>
+          <nav aria-label="Menu sections" className="chips mt-4">
+            {PLACE.menu.map((g, n) => <a key={g.section} className="chip" href={`#s${n + 1}`}>{g.section}</a>)}
+          </nav>
+          {PLACE.menu.map((group, n) => (
+            <div key={group.section} id={`s${n + 1}`} className="mt-8 scroll-mt-28" data-reveal>
+              <Pic name={`p${n + 1}`} alt="" className="zoom mb-4 aspect-[21/7] rounded-3xl" />
               <h3 className="border-b-2 border-ink pb-1 text-xl font-bold">{group.section}</h3>
               <ul>
                 {group.items.filter((i) => !vegOnly || i.veg).map((i) => (
@@ -222,7 +229,7 @@ function Menu({ cart, change, lines, total }: { cart: Record<string, number>; ch
           <label className="label">Note (optional)
             <textarea className="field min-h-16 py-2" name="note" maxLength={300} placeholder="Less spicy, pickup time" />
           </label>
-          <button className="btn btn-red" type="submit" disabled={!lines.length}><MessageCircle size={18} aria-hidden />Send order on WhatsApp</button>
+          <button className="btn btn-main" type="submit" disabled={!lines.length}><MessageCircle size={18} aria-hidden />Send order on WhatsApp</button>
           <p className="text-sm text-muted">The restaurant confirms on WhatsApp. This website takes no payment and stores nothing.</p>
         </form>
       </section>
@@ -233,16 +240,16 @@ function Menu({ cart, change, lines, total }: { cart: Record<string, number>; ch
 function About() {
   return (
     <>
-      <PageHead title="About us" text="A family kitchen in Bokaro Steel City." image="s5" />
+      <PageHead title="About us" text="A table for your family in Bokaro Steel City." image="s5" />
       <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
         <div data-reveal>
-          <h2 className="title">Cooked like at home</h2>
-          <p className="mt-4 text-lg text-muted">SwaadGhar began as a small family kitchen. The idea has stayed the same: simple recipes, fresh masala ground every morning and food that arrives hot. Come in with the family, book a table for a celebration or send an order for pickup.</p>
+          <h2 className="title">Time together, well served</h2>
+          <p className="mt-4 text-lg text-muted">SwaadGhar is a place to slow down together. Simple recipes, fresh masala ground every morning and food that arrives hot. Come for a birthday, an anniversary or an ordinary evening that deserves more time. Book a table, or send an order for pickup.</p>
         </div>
         <Pic name="s1" alt="" className="aspect-[4/3] rounded-3xl" />
       </section>
 
-      <section className="bg-haldi/40 py-14">
+      <section className="bg-gold/40 py-14">
         <dl className="wrap grid gap-6 sm:grid-cols-3">
           {[["Fresh daily", "Masala ground every morning, vegetables bought the same day."], ["Veg and non-veg", "Separate cooking, clear marks on every dish."], ["Family friendly", "Seating for groups and birthdays. Tell us when you book."]].map(([t, d]) => (
             <div key={t} data-reveal data-tilt className="rounded-2xl bg-white p-6 shadow-sm">
@@ -259,6 +266,10 @@ function About() {
         ["Can I book for a big group?", "Yes. Put the number of people in the form and add details on WhatsApp."],
         ["Are there veg options?", "Yes. Tick Veg only above the menu to hide everything else."],
       ]} />
+      <Band image="band" title="Come and eat with us">
+        <a className="btn btn-light" href={href("contact/#table")}>Book a table</a>
+        <a className="btn btn-ghost" href={href("menu/")}>See the menu</a>
+      </Band>
     </>
   );
 }
@@ -267,7 +278,7 @@ function Contact({ today }: { today: string }) {
   return (
     <>
       <PageHead title="Contact" text="Book a table, ask a question or find the restaurant." image="s2" />
-      <section id="table" className="bg-haldi py-14">
+      <section id="table" className="bg-gold py-14">
         <form className="wrap grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
           onSubmit={(e) => { const v = values(e); send(bookingMessage(PLACE.name, v as { name: string; people: string; date: string; time: string })); }}>
           <h2 className="title sm:col-span-2 lg:col-span-5" data-reveal>Book a table</h2>
@@ -283,26 +294,11 @@ function Contact({ today }: { today: string }) {
           <label className="label">Time
             <input className="field" name="time" type="time" required min={PLACE.opens} max={PLACE.closes} defaultValue="20:00" />
           </label>
-          <button className="btn btn-red" type="submit">Request table</button>
+          <button className="btn btn-main" type="submit">Request table</button>
         </form>
       </section>
 
-      <section className="wrap grid gap-8 py-14 md:grid-cols-3">
-        <div data-reveal>
-          <h2 className="text-2xl font-extrabold">Hours</h2>
-          <p className="mt-2 text-lg">{PLACE.hoursText}</p>
-        </div>
-        <div data-reveal>
-          <h2 className="text-2xl font-extrabold">Address</h2>
-          <p className="mt-2 text-lg text-muted">{PLACE.address}</p>
-          <a className="btn btn-outline mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
-        </div>
-        <div data-reveal>
-          <h2 className="text-2xl font-extrabold">Ask us</h2>
-          <p className="mt-2 text-lg text-muted">Questions about the menu, parties or delivery.</p>
-          <a className="btn btn-red mt-4" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-        </div>
-      </section>
+      <ContactCards />
     </>
   );
 }
