@@ -3,7 +3,8 @@ import {
   CylinderGeometry, PerspectiveCamera, PMREMGenerator, PointLight, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { makeSteam } from "./steam";
+import { steamKit } from "./steam";
+import { makeDish } from "./food";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ramp = (t: number, a: number, b: number) => {
@@ -16,6 +17,7 @@ const lathe = (points: number[][], mat: Material) => new Mesh(new LatheGeometry(
 export function startLoader(host: HTMLElement) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.debug.checkShaderErrors = !import.meta.env.PROD; // the check stalls the page
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   host.appendChild(renderer.domElement);
@@ -62,8 +64,16 @@ export function startLoader(host: HTMLElement) {
   });
   scene.add(table, lid);
 
-  const steam = makeSteam(34);
-  steam.sprites.forEach((s) => scene.add(s));
+  // Under the cover: a bubbling mutton handi.
+  const meal = makeDish("handi");
+  meal.group.scale.setScalar(1.12); // small enough to hide under the closed cover
+  scene.add(meal.group);
+  const steam = steamKit();
+  const wisps = [0, 1, 2, 3].map((n) => {
+    const wisp = steam.wisp(2.1 - n * 0.2, 3.4 - n * 0.3, n * 0.27);
+    scene.add(wisp.mesh);
+    return wisp;
+  });
 
   const camera = new PerspectiveCamera(34, 1, 0.1, 60);
   let distance = 13;
@@ -87,9 +97,16 @@ export function startLoader(host: HTMLElement) {
     const open = ramp(t, 1.3, 2.3);
     table.position.y = -0.4 - (1 - arrive) * 2.5;
     table.rotation.y = -0.25 + t * 0.07;
-    lid.position.set(0, table.position.y - 1.02 + open * 2.5, 0);
+    lid.position.set(0, table.position.y - 1.02 + open * 2.85, 0);
     lid.rotation.set(open * 0.28, t * 0.25, open * 0.12);
-    steam.move(t, open, table.position.y - 0.9, 3.6, 0.8);
+    meal.group.position.y = table.position.y - 1.08;
+    meal.group.rotation.y = 0.4 + t * 0.07;
+    meal.update(t);
+    wisps.forEach((w, n) => {
+      w.mesh.position.set((n - 1.5) * 0.55, meal.group.position.y + 1.1, 2.1 + 0.05 * n); // in front of the lifted cover
+      w.mesh.quaternion.copy(camera.quaternion);
+      w.set(t + n * 1.7, open * 0.85);
+    });
     flames.forEach(({ flame, light }, i) => {
       const f = 1 + Math.sin(t * 11 + i * 2) * 0.1 + Math.sin(t * 23 + i) * 0.06;
       flame.scale.set(0.85, 2.1 * f, 0.85);

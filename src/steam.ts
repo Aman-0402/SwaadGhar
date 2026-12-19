@@ -1,39 +1,92 @@
-import { CanvasTexture, Sprite, SpriteMaterial } from "three";
+import { CanvasTexture, DoubleSide, Mesh, PlaneGeometry, RepeatWrapping, ShaderMaterial } from "three";
 
-/** One soft round puff, shared by every steam sprite. */
-function puffTexture() {
+/** Soft noise that repeats without a seam, drawn once per scene. */
+function noiseTexture() {
+  const size = 128;
   const c = document.createElement("canvas");
-  c.width = c.height = 128;
+  c.width = c.height = size;
   const g = c.getContext("2d")!;
-  const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  fade.addColorStop(0, "rgba(255,255,255,0.9)");
-  fade.addColorStop(0.45, "rgba(255,255,255,0.35)");
-  fade.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = fade;
-  g.fillRect(0, 0, 128, 128);
-  return new CanvasTexture(c);
+  const image = g.createImageData(size, size);
+  const hash = (x: number, y: number) => {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const value = (x: number, y: number, cells: number) => {
+    const fx = (x / size) * cells, fy = (y / size) * cells;
+    const xi = Math.floor(fx), yi = Math.floor(fy);
+    const u = fx - xi, v = fy - yi;
+    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const at = (dx: number, dy: number) => hash((xi + dx) % cells, (yi + dy) % cells);
+    return (at(0, 0) * (1 - su) + at(1, 0) * su) * (1 - sv) + (at(0, 1) * (1 - su) + at(1, 1) * su) * sv;
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const n = (value(x, y, 8) * 0.65 + value(x, y, 20) * 0.35) * 255;
+      image.data.set([n, n, n, 255], (y * size + x) * 4);
+    }
+  }
+  g.putImageData(image, 0, 0);
+  const map = new CanvasTexture(c);
+  map.wrapS = map.wrapT = RepeatWrapping;
+  return map;
 }
 
-/** Rising steam. `move(t, strength)` places every puff; strength 0 hides it. */
-export function makeSteam(count: number) {
-  const map = puffTexture();
-  const puffs = Array.from({ length: count }, (_, i) => {
-    const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, opacity: 0, depthWrite: false }));
-    return { sprite, o: i / count, x: Math.sin(i * 2.4), z: Math.cos(i * 1.7) };
-  });
+const vertex = /* glsl */ `
+  uniform float uTime, uSeed;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    p.x += sin(uv.y * 6.0 - uTime * 1.7 + uSeed * 9.0) * 0.2 * uv.y;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }`;
+
+const fragment = /* glsl */ `
+  uniform sampler2D uNoise;
+  uniform float uTime, uSeed, uStrength;
+  varying vec2 vUv;
+  void main() {
+    float a = texture2D(uNoise, vec2(vUv.x * 0.6 + uSeed, vUv.y * 0.45 - uTime * 0.16)).r;
+    float b = texture2D(uNoise, vec2(vUv.x * 1.1 - uSeed, vUv.y * 0.9 - uTime * 0.3)).r;
+    float wisp = smoothstep(0.44, 0.78, a * 0.62 + b * 0.38);
+    float edge = smoothstep(0.0, 0.34, vUv.x) * smoothstep(1.0, 0.66, vUv.x);
+    float fade = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.3, vUv.y);
+    gl_FragColor = vec4(1.0, 0.97, 0.92, wisp * edge * fade * uStrength);
+  }`;
+
+/** Rising wisps of steam. Face each mesh to the camera and call `set(time, strength)`. */
+export function steamKit() {
+  const map = noiseTexture();
+  const geometry = new PlaneGeometry(1, 1, 6, 24);
+  geometry.translate(0, 0.5, 0);
+  const materials: ShaderMaterial[] = [];
   return {
-    sprites: puffs.map((p) => p.sprite),
-    move(t: number, strength = 1, base = 0, height = 3.4, spread = 1) {
-      for (const p of puffs) {
-        const k = (t * 0.25 + p.o) % 1;
-        p.sprite.position.set(p.x * spread * (0.45 + k * 0.6) + Math.sin(t * 1.2 + p.o * 9) * 0.25, base + k * height, p.z * spread * 0.5);
-        p.sprite.scale.setScalar(0.7 + k * 1.8);
-        p.sprite.material.opacity = 0.42 * Math.sin(Math.PI * k) * strength;
-      }
+    wisp(width: number, height: number, seed: number) {
+      const material = new ShaderMaterial({
+        uniforms: { uNoise: { value: map }, uTime: { value: 0 }, uSeed: { value: seed }, uStrength: { value: 0 } },
+        vertexShader: vertex,
+        fragmentShader: fragment,
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+      });
+      materials.push(material);
+      const mesh = new Mesh(geometry, material);
+      mesh.scale.set(width, height, 1);
+      mesh.renderOrder = 5;
+      return {
+        mesh,
+        set(t: number, strength: number) {
+          material.uniforms.uTime.value = t;
+          material.uniforms.uStrength.value = strength;
+          mesh.visible = strength > 0.01;
+        },
+      };
     },
     dispose() {
       map.dispose();
-      puffs.forEach((p) => p.sprite.material.dispose());
+      geometry.dispose();
+      materials.forEach((m) => m.dispose());
     },
   };
 }

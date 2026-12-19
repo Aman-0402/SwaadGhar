@@ -58,10 +58,14 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll (Lenis), headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
-| `src/Hero3D.tsx`, `src/wants3d.ts` | 3D object in the hero, loaded on demand |
+| `src/Feast.tsx` | Hero dishes: veg and non-veg filter, name card, order link. 3D table on wide screens, still pictures on phones |
+| `src/feast3d.ts`, `src/wants3d.ts` | The turning table (Three.js), loaded on demand |
+| `src/food.ts`, `src/dishes.ts` | The 8 dishes built in code, and which menu item each one is |
+| `src/stills.ts` | Dev only: remakes `public/photos/dish-*.webp` after a change to `food.ts` |
+| `src/Mark.tsx` | Veg and non-veg mark |
 | `src/Loader.tsx`, `src/loader3d.ts` | Intro, once per visit |
 | `src/Cloche.tsx` | Flat serving cover for the phone intro and hero |
-| `src/steam.ts` | Soft steam shared by hero and intro |
+| `src/steam.ts` | Rising steam wisps shared by table and intro |
 | `src/cards.tsx` | Contact cards |
 | `src/index.css` | Theme colours, fonts, buttons |
 | `public/photos/` | hero, band, p1 to p4, s1 to s9 (webp). Grade new photos to match the rest |
@@ -77,13 +81,14 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: hero is now a round family table with 8 hot dishes, 4 veg and 4 non-veg, with steam, bubbling gravy and sizzling sparks. Filter, drag or click to turn, "Add to order". The intro cover now lifts off a mutton handi. Phones show pictures of the same dishes and never load Three.js. Food made about 25% larger at the owner's request.
 - 2026-12-20: renamed to The Family Table. Added "Moments at our table" on Home and more gallery photos; every photo is colour graded to one warm, candlelit look.
 - 2026-12-20: new theme at the owner's request: fine family dining instead of home-style. Deep green, gold and ivory; Playfair Display headings and Mulish text; headline "Where family moments are served"; new hero, closing and About photos; porcelain hero bowl; intro is now a gold serving cover lifting from a candlelit plate (`src/Cloche.tsx` replaces the handi).
 - 2026-12-20: full pass. 4-second intro once per visit: the lid comes off a steaming handi (replaced by the gold cover above) (`src/Loader.tsx`; 3D in `src/loader3d.ts` on wide screens, flat drawing on phones; `?intro` replays it). Hero bowl now holds paneer, cream and chillies with soft steam (`src/steam.ts`). Phones get a steaming handi in the hero. Menu has section chips and a photo per section. About gained a closing band. Contact is three cards with an open-now line and ready questions. Fixed the invisible second word strip and long-title wrapping; thin step borders; two gallery columns on phones that no longer jump while loading.
 - 2026-12-18: added README.md (what the site is, live link, pages).
 - First version of the demo: features above, tests, GitHub Pages deploy.
 - Redesign to the shared demo-site rules: width up to 1550px, CC0 stock photos with animated placeholders, scroll reveal, card tilt, photo strip, smooth scrolling, sticky header, steps, questions, closing band, Content Security Policy.
-- Three.js hero (`src/Hero3D.tsx`): a steaming curry bowl that turns slowly. Only for screens 760px and wider with WebGL and no reduced-motion setting; separate ~134 KB (gzip) file so phones never download it. `src/wants3d.ts` holds the check and must not import Three.js.
+- Three.js hero (first version, since replaced): a steaming curry bowl that turns slowly. Only for screens 760px and wider with WebGL and no reduced-motion setting; separate ~134 KB (gzip) file so phones never download it. `src/wants3d.ts` holds the check and must not import Three.js.
 - "Website by" line now names the developer.
 - No scroll progress line.
 

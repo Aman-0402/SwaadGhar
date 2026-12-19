@@ -1,18 +1,17 @@
-import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { UtensilsCrossed, MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
 import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
-import { wants3D } from "./wants3d";
+import { Feast } from "./Feast";
+import { Mark } from "./Mark";
 import { ContactCards } from "./cards";
-import { Cloche } from "./Cloche";
 import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
 import { MealPicker, STATS, WORDS } from "./extras";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
-const Hero3D = lazy(() => import("./Hero3D"));
 
 const startCart = () => Object.fromEntries((new URLSearchParams(location.search).get("add") ?? "").split("|").filter((n) => PLACE.menu.some((g) => g.items.some((i) => i.name === n))).map((n) => [n, 1]));
 const picks = PLACE.picks.flatMap((name) => PLACE.menu.flatMap((g) => g.items).filter((i) => i.name === name));
@@ -27,16 +26,6 @@ type Line = { name: string; qty: number; amount: number };
 
 const NAV = [["Home", ""], ["Menu", "menu/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
 const current = { home: "", main: "menu/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
-
-/** Indian style mark: green dot for veg, red triangle for non-veg. */
-function Mark({ veg }: { veg: boolean }) {
-  return (
-    <span role="img" aria-label={veg ? "Vegetarian" : "Non-vegetarian"} title={veg ? "Veg" : "Non-veg"}
-      className={`grid size-4 shrink-0 place-items-center border-2 ${veg ? "border-leaf" : "border-nonveg"}`}>
-      <span className={veg ? "size-2 rounded-full bg-leaf" : "size-2 bg-nonveg [clip-path:polygon(50%_0,100%_100%,0_100%)]"} />
-    </span>
-  );
-}
 
 /** Banner and sticky header, shared by every page. */
 function Header({ count }: { count: number }) {
@@ -104,15 +93,14 @@ function PageHead({ title, text, image = "band" }: { title: string; text: string
 }
 
 function Home() {
-  const [show3D] = useState(wants3D);
   return (
     <>
-      <section className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(16%_0.035_165/0.92)_20%,oklch(16%_0.035_165/0.6)_60%,oklch(16%_0.035_165/0.25))]">
+      <section className="hero-photo flex min-h-[78svh] items-center py-12 text-white lg:py-5 [--shade:linear-gradient(90deg,oklch(16%_0.035_165/0.92)_20%,oklch(16%_0.035_165/0.74)_60%,oklch(16%_0.035_165/0.62))]">
         <img src={photo("hero")} alt="" fetchPriority="high" />
-        {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
-        <div className="wrap relative">
+        <div className="wrap relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]">
+          <div>
           <p className="font-bold uppercase tracking-widest text-gold">{PLACE.tagline}</p>
-          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[1.05] text-balance md:text-7xl 2xl:text-8xl">
+          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[1.05] text-balance md:text-7xl lg:text-5xl xl:text-6xl 2xl:text-7xl">
             <Words text="Where family moments are served" />
           </h1>
           <p className="mt-5 max-w-xl text-lg text-white/90">{PLACE.hoursText}. Book a table for the evening, or send your order on WhatsApp.</p>
@@ -120,8 +108,8 @@ function Home() {
             <a className="btn btn-light" href={href("contact/#table")}>Book a table</a>
             <a className="btn btn-ghost" href={href("menu/")}>See the menu</a>
           </div>
-          {/* Phones get no 3D bowl, so a flat serving cover sits here. */}
-          <Cloche className="hero-cloche md:hidden" />
+          </div>
+          <Feast />
         </div>
       </section>
 

@@ -11,7 +11,7 @@ A frontend-only sample website for restaurants, shown to business owners in Boka
 
 | Page | URL | What it holds |
 |---|---|---|
-| Home | `/` | Hero with a 3D scene, stats strip, the signature tool, marquee, steps, FAQ |
+| Home | `/` | Hero with a turning 3D table of hot dishes (veg and non-veg), stats strip, the signature tool, marquee, steps, FAQ |
 | Menu | `/menu/` | Main page: the full offer and the booking or order form |
 | About | `/about/` | Story and team |
 | Gallery | `/gallery/` | Photo grid |

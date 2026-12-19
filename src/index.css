@@ -67,8 +67,6 @@ html.intro, html.intro body { overflow: hidden; }
 @keyframes plate-in { from { opacity: 0; translate: 0 3rem; } }
 @keyframes lift { to { translate: 0 -130px; opacity: 0.9; } }
 @keyframes steam-on { to { opacity: 0.85; } }
-/* Phone hero: the same drawing, closed. */
-.hero-cloche { width: min(46vw, 10.5rem); margin: 0.25rem auto -2rem; }
 
 @layer components {
   .btn {
@@ -146,3 +144,34 @@ h1, h2, h3, dt { font-family: var(--font-display); }
 @media (max-width: 47.99rem) {
   header nav[aria-label="Pages (phone)"] { mask-image: linear-gradient(90deg, #000 90%, transparent); scrollbar-width: none; }
 }
+
+/* Hot dishes in the hero. */
+.feast { display: grid; gap: 0.75rem; min-width: 0; }
+.feast-chips { --accent: var(--color-gold); --on-accent: var(--color-ink); justify-content: center; }
+.feast-chips .chip { display: inline-flex; align-items: center; gap: 0.45rem; padding-inline: 0.8rem; }
+.feast-stage { height: 28rem; touch-action: pan-y; }
+.feast-stage canvas { display: block; width: 100%; height: 100%; mask-image: linear-gradient(transparent, black 14%); animation: rise-in 0.8s ease both; }
+/* Side by side: the table, its name card and the chips fit the first screen. */
+@media (min-width: 1024px) { .feast-stage { height: clamp(22rem, calc(100svh - 18rem), 40rem); margin-inline: 0 -2rem; } }
+.feast-flat { position: relative; display: grid; place-items: end center; min-height: 15rem; }
+.feast-flat img { width: min(120%, 29rem); max-width: none; height: auto; animation: dish-in 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes dish-in { from { opacity: 0; transform: translateX(2rem) rotate(6deg) scale(0.92); } }
+.puffs { position: absolute; inset: 0 0 45% 0; z-index: 1; pointer-events: none; }
+.puffs i { position: absolute; bottom: 0; left: 40%; width: 4.5rem; height: 7.5rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 250 240 / 0.95), transparent); filter: blur(5px); opacity: 0; animation: puff 2.8s linear infinite; }
+.puffs i:nth-child(2) { left: 50%; animation-delay: -0.9s; }
+.puffs i:nth-child(3) { left: 32%; animation-delay: -1.8s; }
+@keyframes puff { 0% { transform: translate(0, 1.5rem) scale(0.6); opacity: 0; } 35% { opacity: 0.9; } 100% { transform: translate(1rem, -4rem) scale(1.5); opacity: 0; } }
+.feast-card { display: flex; align-items: center; gap: 0.5rem; margin-inline: auto; width: min(100%, 32rem); border: 1px solid color-mix(in oklab, var(--color-gold) 55%, transparent); border-radius: 1rem; background: oklch(17% 0.035 165 / 0.86); padding: 0.75rem 0.5rem; }
+.feast-arrow { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 99px; color: var(--color-gold); cursor: pointer; }
+.feast-arrow:hover { background: rgb(255 255 255 / 0.1); }
+.feast-info { flex: 1; min-width: 0; text-align: center; animation: rise-in 0.4s ease both; }
+.feast-name { display: flex; justify-content: center; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 800; }
+.feast-note { color: rgb(255 255 255 / 0.82); font-size: 0.9rem; }
+.feast-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1rem; font-weight: 700; }
+.feast-meta a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-gold); text-decoration: underline; text-underline-offset: 4px; }
+.feast-hot { display: inline-flex; align-items: center; gap: 0.25rem; color: oklch(78% 0.16 55); }
+.feast-hot svg { animation: flicker 0.9s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes flicker { to { transform: scale(1.18, 1.28) rotate(-4deg); } }
+@media (max-width: 359px) { .feast-name { font-size: 1.05rem; } .feast-arrow { width: 2rem; } .feast-card { gap: 0.25rem; padding-inline: 0.25rem; } }
+.feast-play { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 99px; border: 2px solid color-mix(in oklab, var(--color-gold) 35%, transparent); color: var(--color-gold); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .feast-flat img, .feast-info, .feast-hot svg { animation: none; } .puffs { display: none; } }

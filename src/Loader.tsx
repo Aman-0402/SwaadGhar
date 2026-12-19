@@ -12,7 +12,7 @@ const onPhone = () => !matchMedia("(min-width: 760px)").matches;
 function wantsIntro() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   try {
-    if (!onPhone() && !document.createElement("canvas").getContext("webgl2")) return false;
+    if (!onPhone() && typeof WebGL2RenderingContext === "undefined") return false; // a failed context closes the intro
     if (new URLSearchParams(location.search).has("intro")) return true;
     return !sessionStorage.getItem(KEY);
   } catch {
