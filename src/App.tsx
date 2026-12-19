@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
-import { Flame, MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
+import { UtensilsCrossed, MapPin, MessageCircle, Minus, Phone, Plus } from "lucide-react";
 import { bookingMessage, cartLines, cartTotal, changeQty, orderMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
@@ -44,7 +44,7 @@ function Header({ count }: { count: number }) {
     <>
       <header className="sticky top-0 z-20 bg-royal/95 text-white backdrop-blur">
         <div className="wrap flex items-center justify-between gap-3 py-3">
-          <a href={href("")} className="flex items-center gap-2 font-display text-2xl font-semibold"><Flame aria-hidden />{PLACE.name}</a>
+          <a href={href("")} className="flex items-center gap-2 font-display text-2xl font-semibold"><UtensilsCrossed aria-hidden />{PLACE.name}</a>
           <nav aria-label="Pages" className="hidden gap-6 font-semibold md:flex">
             {NAV.map(([label, slug]) => (
               <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>
@@ -125,7 +125,24 @@ function Home() {
         </div>
       </section>
 
-      <div className="py-4"><PhotoStrip names={["s1", "s2", "s3", "s4", "s5", "s6"]} /></div>
+      <div className="py-4"><PhotoStrip names={["s1", "s2", "s4", "s6", "s7", "s9", "s3", "s8"]} /></div>
+
+      <section className="wrap py-14">
+        <h2 className="title" data-reveal>Moments at our table</h2>
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
+          {[["s5", "Birthdays", "A cake, candles and everyone singing.", "A birthday cake with candles on a table"],
+            ["s4", "Family dinners", "Many dishes in the middle, many hands reaching.", "A family table full of shared dishes, seen from above"],
+            ["s6", "Special evenings", "A long table by candlelight for the days that matter.", "A long dinner table lit by candles"]].map(([img, head, text, alt]) => (
+            <figure key={head} data-reveal data-tilt className="moment">
+              <Pic name={img} alt={alt} className="zoom aspect-[4/3]" />
+              <figcaption>
+                <h3 className="font-display text-2xl font-semibold">{head}</h3>
+                <p className="mt-1 text-white/85">{text}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       <section className="wrap py-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -244,7 +261,7 @@ function About() {
       <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
         <div data-reveal>
           <h2 className="title">Time together, well served</h2>
-          <p className="mt-4 text-lg text-muted">SwaadGhar is a place to slow down together. Simple recipes, fresh masala ground every morning and food that arrives hot. Come for a birthday, an anniversary or an ordinary evening that deserves more time. Book a table, or send an order for pickup.</p>
+          <p className="mt-4 text-lg text-muted">The Family Table is a place to slow down together. Simple recipes, fresh masala ground every morning and food that arrives hot. Come for a birthday, an anniversary or an ordinary evening that deserves more time. Book a table, or send an order for pickup.</p>
         </div>
         <Pic name="s1" alt="" className="aspect-[4/3] rounded-3xl" />
       </section>
@@ -322,7 +339,7 @@ export default function App(): ReactNode {
         {page === "about" && <About />}
         {page === "gallery" && (<>
                     <PageHead title="Gallery" text="A look around." image="s6" />
-                    <Gallery names={["hero","band","p1","p2","p3","p4","s1","s2","s3","s4","s5","s6"]} />
+                    <Gallery names={["hero","band","p1","p2","p3","p4","s1","s2","s3","s4","s5","s6","s7","s8","s9"]} />
         </>)}
         {page === "contact" && <Contact today={today} />}
       </main>

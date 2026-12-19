@@ -176,3 +176,7 @@ p, li { text-wrap: pretty; }
 
 /* Gold on the dark closing photo: the brand green would vanish into it. */
 .band-actions a { --accent: var(--color-gold); --on-accent: var(--color-ink); }
+
+/* Home: three family moments, words over the foot of each photo. */
+.moment { position: relative; overflow: hidden; border-radius: 0.5rem; color: #fff; }
+.moment figcaption { position: absolute; inset: auto 0 0; padding: 4rem 1.25rem 1.25rem; background: linear-gradient(transparent, oklch(14% 0.03 165 / 0.92) 55%); }

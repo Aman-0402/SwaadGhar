@@ -1,6 +1,6 @@
 // Everything to change before showing this demo to a restaurant.
 export const PLACE = {
-  name: "SwaadGhar",
+  name: "The Family Table",
   tagline: "Family dining in Bokaro Steel City",
   // 10-digit mobile without +91. Empty: WhatsApp asks which contact, Call is hidden.
   phone: "",

@@ -1,4 +1,4 @@
-# SwaadGhar
+# The Family Table
 
 A frontend-only sample website for restaurants, shown to business owners in Bokaro Steel City to sell them a website. English. No backend, no real business, no online payment.
 

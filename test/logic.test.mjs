@@ -12,11 +12,11 @@ test("quantity stays between 0 and 20", () => {
 test("order lines, total and message", () => {
   const lines = cartLines(menu, { Roti: 3, Dal: 0 });
   assert.equal(cartTotal(lines), 60);
-  assert.equal(orderMessage("SwaadGhar", lines, { name: " Ravi ", note: "" }),
-    "Order for SwaadGhar\nName: Ravi\n3 x Roti = Rs 60\nTotal: Rs 60");
+  assert.equal(orderMessage("The Family Table", lines, { name: " Ravi ", note: "" }),
+    "Order for The Family Table\nName: Ravi\n3 x Roti = Rs 60\nTotal: Rs 60");
 });
 
 test("booking message", () => {
-  assert.equal(bookingMessage("SwaadGhar", { name: "Ravi", people: "4", date: "2026-12-20", time: "20:00" }),
-    "Table booking for SwaadGhar\nName: Ravi\nPeople: 4\nDate: 20-12-2026\nTime: 20:00");
+  assert.equal(bookingMessage("The Family Table", { name: "Ravi", people: "4", date: "2026-12-20", time: "20:00" }),
+    "Table booking for The Family Table\nName: Ravi\nPeople: 4\nDate: 20-12-2026\nTime: 20:00");
 });

@@ -1,7 +1,7 @@
 # Photo credits
 
 Stock photos in the public domain or CC0, used as placeholders. They do not show this business.
-Replace them with the owner's own photos.
+Replace them with the owner's own photos. All are colour graded to one warm look.
 
 | File | Licence | Source |
 |---|---|---|
@@ -12,8 +12,11 @@ Replace them with the owner's own photos.
 | p3.webp | CC0 | https://commons.wikimedia.org/wiki/File:Beef_curry_rice_003.jpg |
 | p4.webp | CC0 | https://commons.wikimedia.org/wiki/File:Paneer,_peas_and_spinach_curry_with_sticky_basmati_rice_and_samoosas_(lamb_mince)_-_African_Chow_2024-06-29.jpg |
 | s1.webp | CC0 | https://stocksnap.io/photo/table-setup-IDMY0C7HYT |
-| s2.webp | CC0 | https://commons.wikimedia.org/wiki/File:Yak_Yeti_Yak_Beef_(SET_MAIN)_-_Yak_Yeti_Yak_2025-07-23.jpg |
-| s3.webp | CC0 | https://commons.wikimedia.org/wiki/File:Dosa_with_Chutney_and_Sambhar.jpg |
-| s4.webp | CC0 | https://commons.wikimedia.org/wiki/File:Mangalorean_roasted_cauliflower_%26_spinach_curry_-_The_Post_%26_Telegraph_pub_2023-10-05.jpg |
-| s5.webp | PUBLIC DOMAIN | https://commons.wikimedia.org/wiki/File:Dosa_IMAGE.png |
-| s6.webp | CC0 | https://commons.wikimedia.org/wiki/File:Thosai_-_Vel_South_Indian_Kitchen_%2B_Bar.jpg |
+| s2.webp | CC0 | https://www.rawpixel.com/image/11524289/photo-image-public-domain-nature-table |
+| s3.webp | CC0 | https://www.rawpixel.com/image/8761358/photo-image-public-domain-food |
+| s4.webp | CC0 | https://www.rawpixel.com/image/447735/dinner-outdoors |
+| s5.webp | CC0 | https://stocksnap.io/photo/food-eat-HBEB1P15KA |
+| s6.webp | CC0 | https://www.rawpixel.com/image/5975657/bless-all |
+| s7.webp | CC0 | https://www.rawpixel.com/image/448340/free-photo-image-family-eating-together-people |
+| s8.webp | CC0 | https://stocksnap.io/photo/cake-food-HPU9DW6NCN |
+| s9.webp | CC0 | https://www.rawpixel.com/image/9658681/waffles |

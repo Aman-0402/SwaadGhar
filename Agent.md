@@ -1,4 +1,6 @@
-# SwaadGhar: agent rules, map and progress
+# The Family Table: agent rules, map and progress
+
+The site was renamed from SwaadGhar. The repository and address keep the old name so existing links work.
 
 Read this first, then open only the files your task touches.
 
@@ -62,7 +64,7 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/steam.ts` | Soft steam shared by hero and intro |
 | `src/cards.tsx` | Contact cards |
 | `src/index.css` | Theme colours, fonts, buttons |
-| `public/photos/` | hero, band, p1 to p4, s1 to s6 (webp) |
+| `public/photos/` | hero, band, p1 to p4, s1 to s9 (webp). Grade new photos to match the rest |
 | `PHOTOS.md` | Source and licence of every photo |
 | `vite.config.ts` | Base path `/SwaadGhar/` and the Content Security Policy added at build |
 | `.github/workflows/pages.yml` | Test, type check, build and deploy on every push |
@@ -75,6 +77,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: renamed to The Family Table. Added "Moments at our table" on Home and more gallery photos; every photo is colour graded to one warm, candlelit look.
 - 2026-12-20: new theme at the owner's request: fine family dining instead of home-style. Deep green, gold and ivory; Playfair Display headings and Mulish text; headline "Where family moments are served"; new hero, closing and About photos; porcelain hero bowl; intro is now a gold serving cover lifting from a candlelit plate (`src/Cloche.tsx` replaces the handi).
 - 2026-12-20: full pass. 4-second intro once per visit: the lid comes off a steaming handi (replaced by the gold cover above) (`src/Loader.tsx`; 3D in `src/loader3d.ts` on wide screens, flat drawing on phones; `?intro` replays it). Hero bowl now holds paneer, cream and chillies with soft steam (`src/steam.ts`). Phones get a steaming handi in the hero. Menu has section chips and a photo per section. About gained a closing band. Contact is three cards with an open-now line and ready questions. Fixed the invisible second word strip and long-title wrapping; thin step borders; two gallery columns on phones that no longer jump while loading.
 - 2026-12-18: added README.md (what the site is, live link, pages).

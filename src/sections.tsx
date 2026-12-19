@@ -52,18 +52,21 @@ export function Band({ image, title, children }: { image: string; title: string;
 
 /** Each photo's size, so its space is kept while it loads and the wall does not jump. */
 const SIZES: Record<string, [number, number]> = {
-  hero: [1920, 1280],
-  band: [900, 678],
+  hero: [1024, 681],
+  band: [1024, 679],
   p1: [900, 675],
   p2: [900, 675],
   p3: [900, 675],
   p4: [900, 675],
-  s1: [640, 853],
-  s2: [640, 482],
-  s3: [640, 709],
-  s4: [640, 480],
-  s5: [640, 640],
-  s6: [640, 480],
+  s1: [600, 400],
+  s2: [1024, 683],
+  s3: [1024, 683],
+  s4: [1024, 758],
+  s5: [600, 399],
+  s6: [1024, 683],
+  s7: [1024, 683],
+  s8: [600, 400],
+  s9: [1024, 684],
 };
 
 /** Photo wall with a lightbox. Arrow keys move, Escape closes. Plain dialog, so focus is handled by the browser. */
