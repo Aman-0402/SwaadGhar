@@ -1,6 +1,6 @@
 // Dev only, not part of the build. Makes the phone pictures of the 3D dishes: run `npm run dev`, then in the browser
 // console `(await import("/src/stills.ts")).shoot()` returns [file name, webp data URL] pairs for public/photos/.
-import { ACESFilmicToneMapping, AmbientLight, DirectionalLight, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Scene, SRGBColorSpace, WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, AmbientLight, DirectionalLight, PCFShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Scene, SRGBColorSpace, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { makeDish } from "./food";
 import { PICTURE } from "./dishes";
@@ -11,7 +11,7 @@ export function shoot() {
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;

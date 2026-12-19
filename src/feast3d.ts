@@ -1,7 +1,7 @@
 // The family table: hot dishes on a turning wooden top. Loaded on demand, wide screens only.
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry,
-  DirectionalLight, Group, Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFSoftShadowMap, PerspectiveCamera,
+  DirectionalLight, Group, Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera,
   PlaneGeometry, PMREMGenerator, PointLight, Points, PointsMaterial, Raycaster, Scene, SphereGeometry, Sprite, SpriteMaterial,
   SRGBColorSpace, Texture, TorusGeometry, Vector2, Vector3, WebGLRenderer,
 } from "three";
@@ -40,7 +40,7 @@ export async function startFeast(host: HTMLElement, ids: DishId[], onPick: (inde
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   const canvas = renderer.domElement;
   host.appendChild(canvas);
 
