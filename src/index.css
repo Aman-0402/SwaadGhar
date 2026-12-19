@@ -154,7 +154,7 @@ h1, h2, h3, dt { font-family: var(--font-display); }
 /* Side by side: the table, its name card and the chips fit the first screen. */
 @media (min-width: 1024px) { .feast-stage { height: clamp(22rem, calc(100svh - 18rem), 40rem); margin-inline: 0 -2rem; } }
 .feast-flat { position: relative; display: grid; place-items: end center; min-height: 15rem; }
-.feast-flat img { width: min(120%, 29rem); max-width: none; height: auto; animation: dish-in 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.feast-flat img { filter: drop-shadow(0 1.25rem 1.25rem rgb(0 0 0 / 0.55)); width: min(120%, 29rem); max-width: none; height: auto; animation: dish-in 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
 @keyframes dish-in { from { opacity: 0; transform: translateX(2rem) rotate(6deg) scale(0.92); } }
 .puffs { position: absolute; inset: 0 0 45% 0; z-index: 1; pointer-events: none; }
 .puffs i { position: absolute; bottom: 0; left: 40%; width: 4.5rem; height: 7.5rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 250 240 / 0.95), transparent); filter: blur(5px); opacity: 0; animation: puff 2.8s linear infinite; }
@@ -175,3 +175,74 @@ h1, h2, h3, dt { font-family: var(--font-display); }
 @media (max-width: 359px) { .feast-name { font-size: 1.05rem; } .feast-arrow { width: 2rem; } .feast-card { gap: 0.25rem; padding-inline: 0.25rem; } }
 .feast-play { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 99px; border: 2px solid color-mix(in oklab, var(--color-gold) 35%, transparent); color: var(--color-gold); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .feast-flat img, .feast-info, .feast-hot svg { animation: none; } .puffs { display: none; } }
+
+/* A dish on its round plate. */
+.plate { position: relative; display: grid; place-items: center; flex: none; width: 5.25rem; height: 5.25rem; border-radius: 999px; background: radial-gradient(circle at 50% 35%, oklch(40% 0.07 165), oklch(24% 0.045 165) 75%); box-shadow: 0 0 0 1.5px var(--color-gold), 0 0 0 4px #fbf6ea, 0 0 0 5px color-mix(in oklab, var(--color-gold) 70%, transparent); color: var(--color-gold); }
+.plate img { width: 130%; max-width: none; height: auto; filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35)); transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
+.plate-large { width: min(100%, 13rem); height: auto; aspect-ratio: 1; }
+.plate-large img { width: 112%; }
+.plate-steam i { position: absolute; bottom: 55%; left: 36%; width: 1.1rem; height: 2rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 252 245 / 0.9), transparent); opacity: 0; animation: puff-small 2.4s linear infinite; pointer-events: none; }
+.plate-steam i:last-child { left: 52%; animation-delay: -1.2s; }
+.plate-large .plate-steam i { width: 3rem; height: 5rem; }
+@keyframes puff-small { 0% { transform: translateY(0.5rem) scale(0.6); opacity: 0; } 40% { opacity: 0.8; } 100% { transform: translateY(-1.4rem) scale(1.3); opacity: 0; } }
+/* In the list only the dish being looked at or ordered steams. */
+.mc-item .plate-steam { display: none; }
+.mc-item:hover .plate-steam, .mc-item.picked .plate-steam { display: block; }
+.mc-item:hover .plate img { transform: scale(1.14) rotate(-6deg); }
+
+/* The menu card and the order slip, ivory paper on a dark table. */
+.mc-table { background: radial-gradient(120% 60% at 50% 0, oklch(34% 0.06 165), oklch(19% 0.035 165)); }
+.mc, .mc-slip { --paper: #fbf6ea; --gold-ink: oklch(47% 0.09 75); background-color: var(--paper); background-image: radial-gradient(rgb(120 90 40 / 0.07) 1px, transparent 1px); background-size: 7px 7px; border-radius: 0.5rem; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.4); }
+.mc::before, .mc-slip::before { content: ""; position: absolute; inset: 0.55rem; border: 1.5px solid var(--color-gold); pointer-events: none; }
+.mc::after, .mc-slip::after { content: ""; position: absolute; inset: 0.95rem; border: 1px solid color-mix(in oklab, var(--color-gold) 60%, transparent); pointer-events: none; }
+.mc { position: relative; padding: 2.25rem 1.6rem 2rem; min-width: 0; }
+/* The slip stays in view while the card scrolls. Both kinds of position anchor its gold frame. */
+.mc-slip { position: relative; }
+@media (min-width: 1024px) { .mc-slip { position: sticky; top: 5rem; } }
+@media (min-width: 640px) { .mc { padding: 3rem 3rem 2.5rem; } }
+.mc-head { text-align: center; }
+.mc-house { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold-ink); }
+.mc-head h2 { font-size: clamp(3rem, 8vw, 4.5rem); font-weight: 600; line-height: 1.05; color: var(--color-royal); }
+.mc-rule { display: flex; align-items: center; justify-content: center; gap: 0.75rem; color: var(--gold-ink); }
+.mc-rule::before, .mc-rule::after { content: ""; width: 4.5rem; height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold)); }
+.mc-rule::after { scale: -1 1; }
+.mc-filter { justify-content: center; margin-top: 0.9rem; }
+.mc-filter .chip { gap: 0.45rem; }
+.mc-nav { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.25rem; margin-top: 0.5rem; }
+.mc-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 700; color: var(--color-royal); border-bottom: 2px solid transparent; }
+.mc-nav a:hover { border-color: var(--color-gold); }
+.mc-course { margin-top: 2rem; scroll-margin-top: 6rem; }
+.mc-course h3 { display: flex; align-items: center; gap: 1rem; font-size: 1.6rem; font-weight: 600; color: var(--color-royal); text-align: center; }
+.mc-course h3::before, .mc-course h3::after { content: ""; flex: 1; min-width: 1rem; height: 3px; border-block: 1px solid var(--color-gold); }
+.mc-item { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0.35rem; border-radius: 0.75rem; transition: background 0.2s ease; }
+.mc-item + .mc-item { border-top: 1px dashed color-mix(in oklab, var(--color-gold) 55%, transparent); }
+.mc-item.picked { background: color-mix(in oklab, var(--color-gold) 22%, transparent); }
+.mc-text { flex: 1; min-width: 0; }
+.mc-line { display: flex; align-items: baseline; gap: 0.5rem; }
+.mc-name { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+.mc-dots { flex: 1; min-width: 1rem; border-bottom: 2px dotted color-mix(in oklab, var(--color-ink) 30%, transparent); }
+.mc-price { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--color-royal); }
+.mc-more { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.mc-note { font-size: 0.9rem; color: var(--color-muted); }
+.mc-tag { display: inline-block; margin-right: 0.4rem; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); }
+.mc-add, .mc-qty button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.25rem; min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; border: 1.5px solid var(--color-royal); color: var(--color-royal); font-weight: 800; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+.mc-add { padding-inline: 0.9rem; }
+.mc-add:hover, .mc-qty button:hover { background: var(--color-royal); color: #fff; }
+.mc-qty { display: inline-flex; flex: none; align-items: center; gap: 0.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mc-qty > span { min-width: 1.25rem; text-align: center; }
+.mc-foot { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--color-muted); }
+.mc-slip .plate { width: 3rem; height: 3rem; }
+.mc-slip .plate-steam { display: none; }
+@media (max-width: 479px) {
+  .mc-item { gap: 0.75rem; padding-inline: 0; }
+  .mc-item .plate { width: 3.75rem; height: 3.75rem; align-self: flex-start; margin-top: 0.35rem; }
+  .mc-line { flex-wrap: wrap; row-gap: 0; }
+  .mc-name { font-size: 1.05rem; }
+  .mc-more { align-items: flex-end; gap: 0.4rem; }
+  .mc-qty { gap: 0.15rem; }
+}
+@media (max-width: 359px) { .mc-more { flex-wrap: wrap; } }
+
+/* Signature dishes on Home. */
+.sig-top { display: grid; place-items: center; padding: 1.5rem 1.5rem 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .plate-steam { display: none; } .plate img { transition: none; } }

@@ -198,6 +198,36 @@ function drumstick(seed: number) {
   return g;
 }
 
+/** A clay bowl heaped with saffron rice. Returns the height of the rice at a distance from the middle. */
+function riceBowl(g: Group, rand: () => number) {
+  const clay = new MeshStandardMaterial({ color: 0xa8461f, roughness: 0.5, side: DoubleSide });
+  put(g, lathe([[0, 0], [0.72, 0], [1.12, 0.28], [1.27, 0.66], [1.33, 0.71], [1.25, 0.74], [1.16, 0.64], [1.0, 0.3], [0.62, 0.1], [0, 0.1]]), clay);
+  ring(g, 1.29, 0.03, gold(), 0.73);
+  const dome = (r: number) => 0.46 + Math.sqrt(Math.max(0, 1 - (r / 1.18) ** 2)) * 0.45;
+  put(g, new SphereGeometry(1.14, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe2b45a, 0.8), 0, 0.46, 0).scale.y = 0.37;
+  const grains = new InstancedMesh(new CapsuleGeometry(0.02, 0.1, 2, 6), mat(0xffffff, 0.5), 1900);
+  const shades = [0xfbeccb, 0xfbeccb, 0xf6dfa6, 0xf0981f, 0xf3bb33, 0xbd5f12].map((c) => new Color(c));
+  const dummy = new Object3D();
+  for (let i = 0; i < 1900; i++) {
+    const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 1.1;
+    dummy.position.set(Math.cos(a) * r, dome(r) + rand() * 0.035, Math.sin(a) * r);
+    dummy.rotation.set(Math.PI / 2 + (rand() - 0.5) * 0.9, 0, rand() * Math.PI * 2);
+    dummy.updateMatrix();
+    grains.setMatrixAt(i, dummy.matrix);
+    // Colour comes in streaks, the way saffron soaks in.
+    grains.setColorAt(i, shades[Math.min(5, Math.floor(noise(Math.cos(a) * r * 2.4, Math.sin(a) * r * 2.4, 0) * 4 + rand() * 2.2))]);
+  }
+  g.add(grains);
+  return dome;
+}
+
+/** A steel kadai with two brass handles. */
+function kadai(g: Group) {
+  const steel = new MeshStandardMaterial({ color: 0xd7dade, roughness: 0.24, metalness: 1, side: DoubleSide });
+  put(g, lathe([[0, 0], [0.5, 0], [0.96, 0.22], [1.21, 0.64], [1.29, 0.68], [1.17, 0.69], [0.95, 0.36], [0.5, 0.13], [0, 0.13]]), steel);
+  for (const x of [-1.34, 1.34]) put(g, new TorusGeometry(0.19, 0.04, 10, 24, Math.PI), gold(), x, 0.65, 0).rotation.set(Math.PI / 2, 0, x < 0 ? Math.PI / 2 : -Math.PI / 2);
+}
+
 type Made = { top: number; sizzle?: boolean; update?: (t: number) => void };
 
 const BUILD: Record<DishId, (g: Group, rand: () => number) => Made> = {
@@ -277,24 +307,7 @@ const BUILD: Record<DishId, (g: Group, rand: () => number) => Made> = {
   },
 
   biryani(g, rand) {
-    const clay = new MeshStandardMaterial({ color: 0xa8461f, roughness: 0.5, side: DoubleSide });
-    put(g, lathe([[0, 0], [0.72, 0], [1.12, 0.28], [1.27, 0.66], [1.33, 0.71], [1.25, 0.74], [1.16, 0.64], [1.0, 0.3], [0.62, 0.1], [0, 0.1]]), clay);
-    ring(g, 1.29, 0.03, gold(), 0.73);
-    const dome = (r: number) => 0.46 + Math.sqrt(Math.max(0, 1 - (r / 1.18) ** 2)) * 0.45;
-    put(g, new SphereGeometry(1.14, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe2b45a, 0.8), 0, 0.46, 0).scale.y = 0.37;
-    const grains = new InstancedMesh(new CapsuleGeometry(0.02, 0.1, 2, 6), mat(0xffffff, 0.5), 1900);
-    const shades = [0xfbeccb, 0xfbeccb, 0xf6dfa6, 0xf0981f, 0xf3bb33, 0xbd5f12].map((c) => new Color(c));
-    const dummy = new Object3D();
-    for (let i = 0; i < 1900; i++) {
-      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 1.1;
-      dummy.position.set(Math.cos(a) * r, dome(r) + rand() * 0.035, Math.sin(a) * r);
-      dummy.rotation.set(Math.PI / 2 + (rand() - 0.5) * 0.9, 0, rand() * Math.PI * 2);
-      dummy.updateMatrix();
-      grains.setMatrixAt(i, dummy.matrix);
-      // Colour comes in streaks, the way saffron soaks in.
-      grains.setColorAt(i, shades[Math.min(5, Math.floor(noise(Math.cos(a) * r * 2.4, Math.sin(a) * r * 2.4, 0) * 4 + rand() * 2.2))]);
-    }
-    g.add(grains);
+    const dome = riceBowl(g, rand);
     [[-0.34, 0.06, 0.6], [0.28, -0.42, 2.5]].forEach(([x, z, turn], i) => {
       const leg = drumstick(i * 9 + 2);
       leg.position.set(x, 1.02, z);
@@ -406,9 +419,7 @@ const BUILD: Record<DishId, (g: Group, rand: () => number) => Made> = {
   },
 
   curry(g, rand) {
-    const steel = new MeshStandardMaterial({ color: 0xd7dade, roughness: 0.24, metalness: 1, side: DoubleSide });
-    put(g, lathe([[0, 0], [0.5, 0], [0.96, 0.22], [1.21, 0.64], [1.29, 0.68], [1.17, 0.69], [0.95, 0.36], [0.5, 0.13], [0, 0.13]]), steel);
-    for (const x of [-1.34, 1.34]) put(g, new TorusGeometry(0.19, 0.04, 10, 24, Math.PI), gold(), x, 0.65, 0).rotation.set(Math.PI / 2, 0, x < 0 ? Math.PI / 2 : -Math.PI / 2);
+    kadai(g);
     const wet = gravy(g, 1.05, 0.5, "#c04a0c", ["#e07a14", "#8a2606", "#f0a01c"], 37);
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2, r = i % 2 ? 0.66 : 0.34;
@@ -441,6 +452,101 @@ const BUILD: Record<DishId, (g: Group, rand: () => number) => Made> = {
       }
     }
     return { top: 0.9 };
+  },
+
+  // The five below are on the menu card only, not on the turning table.
+  kadaiPaneer(g, rand) {
+    kadai(g);
+    gravy(g, 1.05, 0.5, "#a82c08", ["#cf4a10", "#741805", "#e07a18"], 41);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2, r = i % 3 ? 0.68 : 0.26;
+      const paneer = cube(0.32, 0.24, 0.32, [0xf7d79a, 0xfff0c8, 0xc9822a], i + 30);
+      paneer.position.set(Math.cos(a) * r, 0.58, Math.sin(a) * r);
+      paneer.rotation.set(rand() * 0.6, rand() * 6, rand() * 0.6);
+      g.add(paneer);
+      const leaf = cube(0.3, 0.07, 0.2, i % 2 ? [0x2f8f3a, 0x6fbe4a, 0x14320f] : [0xb05582, 0xe4b0c8, 0x4a1730], i + 50);
+      leaf.position.set(Math.cos(a + 0.35) * (r + 0.1), 0.57, Math.sin(a + 0.35) * (r + 0.1));
+      leaf.rotation.set(rand() - 0.5, rand() * 6, rand() - 0.5);
+      g.add(leaf);
+    }
+    chilli(g, 0.05, 0.72, 0.1, 1.1);
+    coriander(g, rand, 24, 0.85, 0.66);
+    return { top: 0.8 };
+  },
+
+  vegBiryani(g, rand) {
+    const dome = riceBowl(g, rand);
+    const pea = mat(0x4f9a2c, 0.45), carrot = mat(0xe8661a, 0.45);
+    for (let i = 0; i < 46; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 0.95;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (i % 2) put(g, new SphereGeometry(0.06, 10, 8), pea, x, dome(r) + 0.07, z);
+      else put(g, new BoxGeometry(0.11, 0.09, 0.11), carrot, x, dome(r) + 0.07, z).rotation.set(rand(), rand() * 6, rand());
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.4, r = 0.5;
+      const paneer = cube(0.24, 0.19, 0.24, [0xf2b04a, 0xffd98c, 0x8a3d06], i + 70);
+      paneer.position.set(Math.cos(a) * r, dome(r) + 0.11, Math.sin(a) * r);
+      paneer.rotation.set(rand(), rand() * 6, rand());
+      g.add(paneer);
+    }
+    coriander(g, rand, 20, 0.85, 0.99);
+    chilli(g, 0.02, 1.0, 0.02, 2.4);
+    return { top: 1.1 };
+  },
+
+  roti(g, rand) {
+    put(g, lathe([[0, 0], [1.0, 0], [1.32, 0.17], [1.27, 0.2], [0.97, 0.07], [0, 0.07]]), china());
+    ring(g, 1.295, 0.026, gold(), 0.185);
+    [[-0.22, 0.14, 0.12], [0.2, 0.22, -0.1], [-0.02, 0.3, 0.06]].forEach(([x, y, z], i) => {
+      const shape = new SphereGeometry(0.86, 64, 40);
+      shape.scale(1, 0.055, 1);
+      const bread = cooked(shape, [0xc08a4e, 0xdcb076, 0x4a2106], 0.42, i * 6 + 2, 0.035, 0.7);
+      bread.position.set(x, y, z);
+      bread.rotation.set((i - 1) * 0.05, rand() * 6, i === 2 ? 0.06 : -0.03);
+      g.add(bread);
+    });
+    return { top: 0.45 };
+  },
+
+  roll(g, rand) {
+    put(g, lathe([[0, 0], [0.98, 0], [1.32, 0.18], [1.27, 0.21], [0.95, 0.07], [0, 0.07]]), china());
+    ring(g, 1.295, 0.028, gold(), 0.195);
+    const shred = mat(0x8fbf5a, 0.6);
+    for (let i = 0; i < 40; i++) put(g, new BoxGeometry(0.3, 0.012, 0.025), shred, (rand() - 0.5) * 1.3, 0.1 + rand() * 0.05, (rand() - 0.5) * 1.1).rotation.y = rand() * 6;
+    [[-0.42, 0.27, -0.28, 0.35], [-0.3, 0.27, 0.14, 0.2], [-0.36, 0.55, -0.06, 0.55], [-0.14, 0.27, 0.55, 0.05]].forEach(([x, y, z, turn], i) => {
+      const roll = cooked(new CylinderGeometry(0.17, 0.17, 0.95, 32, 10), [0xd4861f, 0xf0b54a, 0x8a4608], 0.4, i * 4 + 9, 0.05, 0.45);
+      const holder = new Group();
+      roll.rotation.z = Math.PI / 2;
+      holder.add(roll);
+      // The cut end shows the filling.
+      put(holder, new CircleGeometry(0.15, 24), mat(0xf4e3b5, 0.6), 0.485, 0, 0).rotation.y = Math.PI / 2;
+      for (let k = 0; k < 7; k++) put(holder, new SphereGeometry(0.035, 8, 6), mat(k % 2 ? 0x4f9a2c : 0xe8661a, 0.5), 0.49, (rand() - 0.5) * 0.18, (rand() - 0.5) * 0.18);
+      holder.position.set(x, y, z);
+      holder.rotation.y = turn;
+      g.add(holder);
+    });
+    put(g, lathe([[0, 0], [0.22, 0], [0.36, 0.24], [0.31, 0.25], [0.2, 0.06], [0, 0.06]], 40), china(), 0.66, 0.1, 0.1);
+    put(g, new CircleGeometry(0.3, 32), mat(0xb3200c, 0.15), 0.66, 0.3, 0.1).rotation.x = -Math.PI / 2;
+    return { top: 0.6 };
+  },
+
+  lassi(g, rand) {
+    put(g, lathe([[0, 0], [0.78, 0], [1.02, 0.12], [0.98, 0.15], [0.75, 0.05], [0, 0.05]]), china());
+    ring(g, 1.0, 0.024, gold(), 0.135);
+    const brass = gold();
+    put(g, lathe([[0, 0.06], [0.4, 0.06], [0.47, 0.14], [0.56, 1.12], [0.66, 1.3], [0.6, 1.32], [0.52, 1.16], [0.45, 0.2], [0, 0.2]]), brass);
+    ring(g, 0.635, 0.03, brass, 1.31);
+    put(g, new CircleGeometry(0.57, 48), mat(0xfbeac2, 0.35), 0, 1.23, 0).rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 26; i++) {
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 0.44;
+      put(g, new SphereGeometry(0.03 + rand() * 0.06, 10, 8), mat(0xfff3d6, 0.3), Math.cos(a) * r, 1.23, Math.sin(a) * r).scale.y = 0.6;
+    }
+    for (let i = 0; i < 14; i++) {
+      const strand = put(g, new BoxGeometry(0.11, 0.012, 0.014), mat(i % 3 ? 0xd9620f : 0x7fa23a, 0.5), (rand() - 0.5) * 0.5, 1.3, (rand() - 0.5) * 0.5);
+      strand.rotation.y = rand() * 6;
+    }
+    return { top: 1.3 };
   },
 };
 

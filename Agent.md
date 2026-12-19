@@ -39,10 +39,10 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 
 ## What the site has
 
-- Menu with veg and non-veg marks and a veg-only switch
+- Printed-style menu card with a picture and a line for every dish, and an All / Veg / Non-veg filter
 - Cart that builds a WhatsApp order
 - Table booking form
-- House favourites with photos
+- Signature dishes with their pictures
 - Phone action bar
 - Photo hero, scroll animation, card tilt, photo strip, how-it-works steps, questions and closing photo band
 
@@ -60,8 +60,9 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
 | `src/Feast.tsx` | Hero dishes: veg and non-veg filter, name card, order link. 3D table on wide screens, still pictures on phones |
 | `src/feast3d.ts`, `src/wants3d.ts` | The turning table (Three.js), loaded on demand |
-| `src/food.ts`, `src/dishes.ts` | The 8 dishes built in code, and which menu item each one is |
+| `src/food.ts`, `src/dishes.ts` | 13 dishes built in code (8 on the table), and the picture for each menu item |
 | `src/stills.ts` | Dev only: remakes `public/photos/dish-*.webp` after a change to `food.ts` |
+| `src/MenuCard.tsx` | The printed-style menu card and the round dish picture (`DishPlate`) |
 | `src/Mark.tsx` | Veg and non-veg mark |
 | `src/Loader.tsx`, `src/loader3d.ts` | Intro, once per visit |
 | `src/Cloche.tsx` | Flat serving cover for the phone intro and hero |
@@ -81,6 +82,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: new menu card at the owner's request: ivory card with a gold frame, a heading per course, dotted price lines, a true picture of every dish (five more were modelled) and a matching order slip. Home signature cards use the same pictures. A dish's line of text is `note` in `src/site.ts`.
 - 2026-12-20: hero is now a round family table with 8 hot dishes, 4 veg and 4 non-veg, with steam, bubbling gravy and sizzling sparks. Filter, drag or click to turn, "Add to order". The intro cover now lifts off a mutton handi. Phones show pictures of the same dishes and never load Three.js. Food made about 25% larger at the owner's request.
 - 2026-12-20: renamed to The Family Table. Added "Moments at our table" on Home and more gallery photos; every photo is colour graded to one warm, candlelit look.
 - 2026-12-20: new theme at the owner's request: fine family dining instead of home-style. Deep green, gold and ivory; Playfair Display headings and Mulish text; headline "Where family moments are served"; new hero, closing and About photos; porcelain hero bowl; intro is now a gold serving cover lifting from a candlelit plate (`src/Cloche.tsx` replaces the handi).

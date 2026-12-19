@@ -12,7 +12,17 @@ const SPREAD = [
   ["jamun", "Gulab jamun (2)", "Warm, in saffron syrup"],
 ] as const;
 
-export type DishId = (typeof SPREAD)[number][0];
+export type DishId = (typeof SPREAD)[number][0] | "kadaiPaneer" | "vegBiryani" | "roti" | "roll" | "lassi";
+
+/** The picture for each menu item, `public/photos/dish-<id>.webp`. A new dish without one shows a plate icon. */
+export const PICTURE: Record<string, DishId> = {
+  ...Object.fromEntries(SPREAD.map(([id, name]) => [name, id])),
+  "Veg spring roll": "roll",
+  "Kadai paneer": "kadaiPaneer",
+  "Veg biryani": "vegBiryani",
+  "Tandoori roti": "roti",
+  "Sweet lassi": "lassi",
+};
 
 const menu = PLACE.menu.flatMap((g) => g.items);
 

@@ -21,4 +21,4 @@ Replace them with the owner's own photos. All are colour graded to one warm look
 | s8.webp | CC0 | https://stocksnap.io/photo/cake-food-HPU9DW6NCN |
 | s9.webp | CC0 | https://www.rawpixel.com/image/9658681/waffles |
 
-`dish-*.webp` are not photos: they are pictures of this site's own 3D dishes, made with `src/stills.ts`.
+`dish-*.webp` are not photos: they are pictures of this site's own 3D dishes, made with `src/stills.ts` (`-s` is the small copy).

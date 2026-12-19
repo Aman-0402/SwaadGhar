@@ -14,25 +14,25 @@ export const PLACE = {
   // Sample prices in rupees.
   menu: [
     { section: "Starters", items: [
-      { name: "Paneer tikka", price: 180, veg: true },
-      { name: "Veg spring roll", price: 120, veg: true },
-      { name: "Chicken 65", price: 220, veg: false },
+      { name: "Paneer tikka", price: 180, veg: true, note: "Charred paneer and peppers from the hot iron plate" },
+      { name: "Veg spring roll", price: 120, veg: true, note: "Crisp rolls with a sweet chilli dip" },
+      { name: "Chicken 65", price: 220, veg: false, note: "Fiery fried chicken with curry leaves" },
     ] },
     { section: "Main course", items: [
-      { name: "Dal makhani", price: 160, veg: true },
-      { name: "Kadai paneer", price: 210, veg: true },
-      { name: "Chicken curry", price: 240, veg: false },
-      { name: "Mutton handi", price: 340, veg: false },
+      { name: "Dal makhani", price: 160, veg: true, note: "Black lentils and beans, finished with cream" },
+      { name: "Kadai paneer", price: 210, veg: true, note: "Paneer and capsicum tossed in tomato masala" },
+      { name: "Chicken curry", price: 240, veg: false, note: "Home style gravy, served in the kadai" },
+      { name: "Mutton handi", price: 340, veg: false, note: "Slow cooked in a copper handi" },
     ] },
     { section: "Rice and bread", items: [
-      { name: "Veg biryani", price: 160, veg: true },
-      { name: "Chicken biryani", price: 220, veg: false },
-      { name: "Tandoori roti", price: 20, veg: true },
-      { name: "Butter naan", price: 45, veg: true },
+      { name: "Veg biryani", price: 160, veg: true, note: "Saffron rice layered with vegetables" },
+      { name: "Chicken biryani", price: 220, veg: false, note: "Saffron rice with chicken and egg" },
+      { name: "Tandoori roti", price: 20, veg: true, note: "Whole wheat, straight from the tandoor" },
+      { name: "Butter naan", price: 45, veg: true, note: "Soft, with the butter still melting" },
     ] },
     { section: "Sweets and drinks", items: [
-      { name: "Gulab jamun (2)", price: 50, veg: true },
-      { name: "Sweet lassi", price: 60, veg: true },
+      { name: "Gulab jamun (2)", price: 50, veg: true, note: "Warm, in saffron syrup" },
+      { name: "Sweet lassi", price: 60, veg: true, note: "Thick chilled curd with cardamom" },
     ] },
   ],
 };

@@ -6,6 +6,7 @@ import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { Feast } from "./Feast";
 import { Mark } from "./Mark";
+import { DishPlate, MenuCard } from "./MenuCard";
 import { ContactCards } from "./cards";
 import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
@@ -140,7 +141,7 @@ function Home() {
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {picks.map((i, n) => (
             <li key={i.name} data-reveal data-tilt className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-              <Pic name={`p${n + 1}`} alt={i.name} className="aspect-[4/3]" />
+              <div className="sig-top"><DishPlate name={i.name} size="large" /></div>
               <div className="flex items-center gap-3 p-4">
                 <Mark veg={i.veg} />
                 <span className="min-w-0 flex-1 font-semibold">{i.name}
@@ -172,58 +173,23 @@ function Home() {
 }
 
 function Menu({ cart, change, lines, total }: { cart: Record<string, number>; change: (n: string, d: number) => void; lines: Line[]; total: number }) {
-  const [vegOnly, setVegOnly] = useState(false);
   return (
     <>
       <PageHead title="Our menu" text="Veg and non-veg, made fresh every day. Add dishes and send the order on WhatsApp." image="s3" />
-      <section className="wrap grid items-start gap-10 py-14 lg:grid-cols-[3fr_2fr]">
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="title" data-reveal>Pick your dishes</h2>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-              <input type="checkbox" className="size-5 accent-leaf" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} />
-              Veg only
-            </label>
-          </div>
-          <nav aria-label="Menu sections" className="chips mt-4">
-            {PLACE.menu.map((g, n) => <a key={g.section} className="chip" href={`#s${n + 1}`}>{g.section}</a>)}
-          </nav>
-          {PLACE.menu.map((group, n) => (
-            <div key={group.section} id={`s${n + 1}`} className="mt-8 scroll-mt-28" data-reveal>
-              <Pic name={`p${n + 1}`} alt="" className="zoom mb-4 aspect-[21/7] rounded-3xl" />
-              <h3 className="border-b-2 border-ink pb-1 text-xl font-bold">{group.section}</h3>
-              <ul>
-                {group.items.filter((i) => !vegOnly || i.veg).map((i) => (
-                  <li key={i.name} className="flex items-center gap-3 border-b border-line py-3">
-                    <Mark veg={i.veg} />
-                    <span className="min-w-0 flex-1 font-semibold">{i.name}
-                      <span className="block text-sm font-normal text-muted">Rs {i.price}</span>
-                    </span>
-                    {cart[i.name] > 0 ? (
-                      <span className="flex items-center gap-2">
-                        <button className="btn size-11 p-0" aria-label={`Remove one ${i.name}`} onClick={() => change(i.name, -1)}><Minus size={16} aria-hidden /></button>
-                        <span className="w-6 text-center font-bold tabular-nums">{cart[i.name]}</span>
-                        <button className="btn size-11 p-0" aria-label={`Add one ${i.name}`} onClick={() => change(i.name, 1)}><Plus size={16} aria-hidden /></button>
-                      </span>
-                    ) : (
-                      <button className="btn btn-outline" aria-label={`Add ${i.name}`} onClick={() => change(i.name, 1)}>Add</button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+      <div className="mc-table">
+      <section className="wrap grid items-start gap-8 py-10 md:py-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <MenuCard cart={cart} change={change} />
 
-        <form id="order" className="grid scroll-mt-20 gap-4 rounded-3xl bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-20"
+        <form id="order" className="mc-slip grid scroll-mt-20 gap-4 p-6 sm:p-7"
           onSubmit={(e) => { const v = values(e); if (lines.length) send(orderMessage(PLACE.name, lines, { name: v.name, note: v.note })); }}>
-          <h2 className="text-2xl font-extrabold">Your order</h2>
+          <h2 className="text-center text-3xl font-semibold">Your order</h2>
+          <p className="mc-rule" aria-hidden><span>✦</span></p>
           {lines.length === 0 ? (
             <p className="text-muted">Nothing added yet. Press Add next to a dish.</p>
           ) : (
-            <ul className="grid gap-1">
+            <ul className="grid gap-3">
               {lines.map((l) => (
-                <li key={l.name} className="flex justify-between gap-3"><span>{l.qty} x {l.name}</span><span className="tabular-nums">Rs {l.amount}</span></li>
+                <li key={l.name} className="flex items-center gap-3"><DishPlate name={l.name} /><span className="min-w-0 flex-1 font-semibold">{l.qty} x {l.name}</span><span className="tabular-nums">Rs {l.amount}</span></li>
               ))}
               <li className="mt-2 flex justify-between border-t-2 border-ink pt-2 text-xl font-extrabold"><span>Total</span><span>Rs {total}</span></li>
             </ul>
@@ -238,6 +204,7 @@ function Menu({ cart, change, lines, total }: { cart: Record<string, number>; ch
           <p className="text-sm text-muted">The restaurant confirms on WhatsApp. This website takes no payment and stores nothing.</p>
         </form>
       </section>
+      </div>
     </>
   );
 }
@@ -269,7 +236,7 @@ function About() {
         ["Do you take online payment?", "No. This website takes no payment. Pay at the restaurant or on delivery."],
         ["Are the prices up to date?", "Prices are listed on the menu page. Ask on WhatsApp if something changed."],
         ["Can I book for a big group?", "Yes. Put the number of people in the form and add details on WhatsApp."],
-        ["Are there veg options?", "Yes. Tick Veg only above the menu to hide everything else."],
+        ["Are there veg options?", "Yes. Choose Veg at the top of the menu to hide everything else."],
       ]} />
       <Band image="band" title="Come and eat with us">
         <a className="btn btn-light" href={href("contact/#table")}>Book a table</a>
