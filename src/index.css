@@ -288,3 +288,11 @@ html:has(.ticket[open]) { overflow: hidden; }
   .qr { width: 45mm; }
   @page { margin: 10mm; }
 }
+
+/* Bottom bar on phones: Call is an icon (screen readers still hear "Call") and the main action takes the room
+   left. On the narrowest phones WhatsApp is an icon too. */
+nav[aria-label="Quick actions"] > .btn { flex: 1 1 0; min-width: 0; padding-inline: 0.75rem; white-space: nowrap; }
+nav[aria-label="Quick actions"] > a[href^="tel:"] { flex: 0 0 3.25rem; gap: 0; font-size: 0; }
+@media (max-width: 22.49rem) {
+  nav[aria-label="Quick actions"] > a[href*="wa.me"] { flex: 0 0 3.25rem; gap: 0; font-size: 0; }
+}

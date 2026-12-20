@@ -105,6 +105,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Design polish from the design-taste checklist: balanced headings, no scale-from-zero animations, no repeating stripe gradients, a quicker ease-out on scroll reveals, pressed and invalid-field states, and the counted numbers redone as a left-aligned strip in the text colour (they were accent-coloured and unreadable on pale pages for the yellow and lime themes).
 - 2026-12-20: Polish: removed the glow that followed the cursor; shadows use `PCFShadowMap` (the soft type is gone from Three.js); outline words in the moving band are clean now (no stray lines inside letters).
+- 2026-12-20: `PLACE.phone` in `src/site.ts` is now the owner's own number (their decision), so WhatsApp messages
+  and the Call buttons reach them while this is a demo. Put the client's number there for a real business.
 
 ## Still to do
 
