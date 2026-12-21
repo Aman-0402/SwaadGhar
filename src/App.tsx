@@ -11,6 +11,7 @@ import { TableBar, TableCards, TablePromo, Ticket } from "./TableOrder";
 import { saveCart, savedCart, table } from "./table";
 import { ContactCards } from "./cards";
 import { href, page } from "./nav";
+import { PhoneMenu } from "./PhoneMenu";
 import { Marquee, Stats, useFlair } from "./flair";
 import { MealPicker, STATS, WORDS } from "./extras";
 
@@ -42,17 +43,17 @@ function Header({ count }: { count: number }) {
     <>
       <header className="sticky top-0 z-20 bg-royal/95 text-white backdrop-blur">
         <div className="wrap flex items-center justify-between gap-3 py-3">
-          <a href={href("")} className="flex items-center gap-2 font-display text-2xl font-semibold"><UtensilsCrossed aria-hidden />{PLACE.name}</a>
+          <a href={href("")} className="flex items-center gap-2 font-display text-xl font-semibold whitespace-nowrap md:text-2xl"><UtensilsCrossed aria-hidden />{PLACE.name}</a>
           <nav aria-label="Pages" className="hidden gap-6 font-semibold md:flex">
             {NAV.map(([label, slug]) => (
               <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>
             ))}
           </nav>
-          <a className="btn btn-light" href={page === "main" ? "#order" : href("menu/#order")}>Order{count > 0 && ` (${count})`}</a>
+          <div className="flex items-center gap-2 max-md:ml-auto">
+            <a className="btn btn-light max-[389px]:hidden" href={page === "main" ? "#order" : href("menu/#order")}>Order{count > 0 && ` (${count})`}</a>
+            <PhoneMenu />
+          </div>
         </div>
-        <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
-          {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
-        </nav>
       </header>
     </>
   );
