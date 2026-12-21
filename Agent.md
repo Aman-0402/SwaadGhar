@@ -86,6 +86,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-22: Retina and other high-density screens: the 3D canvases were drawn too big (zoomed and pushed to the bottom right, loading screen included). They now fit their boxes.
 - 2026-12-21: Phone header. The row of page links that slid off the screen is gone. Below 768px one menu button opens a panel with every page, the opening hours, Call and WhatsApp (`src/PhoneMenu.tsx`, `src/menu.css`; page names, icons and hints are listed in `PhoneMenu.tsx`).
 - 2026-12-20: order from the table by QR code, frontend only. `?table=1..40` switches the menu to table mode (no intro, order kept through reloads, "Show order to waiter" ticket, WhatsApp as the second way). `/tables/` prints six cards to an A4 sheet; the codes hold the address of the site they are printed from. Nothing reaches the kitchen by itself: that needs a waiter or WhatsApp.
 - 2026-12-20: new menu card at the owner's request: ivory card with a gold frame, a heading per course, dotted price lines, a true picture of every dish (five more were modelled) and a matching order slip. Home signature cards use the same pictures. A dish's line of text is `note` in `src/site.ts`.
