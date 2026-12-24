@@ -4,6 +4,7 @@ A frontend-only sample website for restaurants, shown to business owners in Boka
 
 - **Live:** https://aman-0402.github.io/SwaadGhar/
 - **Part of:** the freelance portfolio at https://aman-0402.github.io/freelancer/ (Work page)
+- **Want a site like this?** Pick the features and send them on WhatsApp: https://aman-0402.github.io/freelancer/work/swaadghar/start/
 
 > This is a demo. Names, prices, phone numbers and reviews are made up.
 
